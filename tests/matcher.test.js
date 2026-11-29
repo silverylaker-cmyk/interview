@@ -168,7 +168,11 @@ var NOT = [
   ["머리가 멍해요", "ear_fullness"],
   ["코가 막히고 혈압약을 먹어요", "epistaxis"],
   ["점점 커져요", "skin_lesion"],
-  ["귀찮아요", "ear_pain"]
+  ["귀찮아요", "ear_pain"],
+  ["열은 없어요", "fever"],
+  ["약 알레르기가 있어요", "sneezing"],
+  ["목소리가 떨려요", "chills"],
+  ["아파트에 살아요", "ear_pain"]
 ];
 
 var fail = 0;

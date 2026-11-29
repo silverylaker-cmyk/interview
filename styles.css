@@ -139,6 +139,8 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .card-h { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .card-h h2 { min-width: 0; }
 .row { display: flex; flex-direction: column; gap: .4375rem; }
+.rows { display: flex; flex-direction: column; gap: .875rem; }
+[hidden] { display: none !important; }
 .tag, .badge { display: inline-block; padding: .0625rem .5rem; border-radius: 1rem; font-size: .8125rem; font-weight: 500; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
 .fields label, .etc { display: block; font-size: .9375rem; color: var(--muted); font-weight: 500; margin-bottom: .25rem; }

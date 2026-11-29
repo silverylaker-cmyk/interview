@@ -44,6 +44,25 @@
   function freeById(id) { for (var i = 0; i < state.free.length; i++) if (state.free[i].id === id) return state.free[i]; return null; }
   function count() { return state.order.length; }
   function isVisit(id) { var it = lex.byId[id]; return !!it && it.areas[0] === "visit"; }
+  function dd(id) { return state.det[id] || { q: {} }; }
+
+  /* 나이: "58", "58세", "58살", "8개월" 모두 받는다 */
+  function age() {
+    var s = String(state.info.age || "").trim(), m = s.match(/(\d+)\s*(개월|달)/);
+    if (m) return { y: +m[1] / 12, ko: m[1] + "개월", en: m[1] + " mo" };
+    m = s.match(/^\D{0,3}(\d{1,3})\s*(세|살)?\s*$/);
+    if (m) return { y: +m[1], ko: "만 " + m[1] + "세", en: m[1] + " y" };
+    return s ? { y: null, ko: s, en: '"' + s + '"' } : { y: null, ko: "", en: "" };
+  }
+  function isChild() { var a = age(); return a.y !== null && a.y < 15; }
+  /* 임신 · 수유는 여성이고 나이를 모르거나 12~55세일 때만 묻고, 그 밖에는 답이 남아 있어도 쓰지 않는다 */
+  function askPreg() { var a = age(); return state.info.sex === "F" && (a.y === null || (a.y >= 12 && a.y <= 55)); }
+  function preg() { return askPreg() ? state.life.preg : ""; }
+  function syncAgeRows() {
+    var a = document.getElementById("row-adult"), p = document.getElementById("row-preg");
+    if (a) a.hidden = isChild();
+    if (p) p.hidden = !askPreg();
+  }
 
   function entries() {
     return state.order.map(function (id) {
@@ -105,9 +124,7 @@
   function resultsHtml(key) {
     var text = (state.pending[key] || "").trim();
     if (!text) return "";
-    var res = M.search(lex, text, searchOpts(key, { limit: 6 }));
-    /* 확실한 후보가 있으면 어설픈 후보는 감춘다 */
-    if (res.some(function (r) { return r.sure; })) res = res.filter(function (r) { return r.score >= 60; });
+    var res = M.suggest(lex, text, searchOpts(key));
     var h = "";
     if (res.length) {
       h += '<p class="sugg-t">혹시 이 증상인가요? 맞는 것을 눌러 주세요.</p><div class="chips">' + res.map(function (r) {
@@ -228,7 +245,7 @@
     var h = '<h1 tabindex="-1">건강 정보를 알려 주세요</h1><p class="lead">약 처방과 검사에 필요한 내용입니다. 해당하는 것만 눌러 주세요.</p>';
     h += '<section class="card"><h2>진료 받는 분</h2><div class="fields">' +
       '<div><label for="i-name">이름</label><input id="i-name" type="text" autocomplete="off" data-bind="info.name" value="' + esc(i.name) + '"></div>' +
-      '<div><label for="i-age">나이 (만)</label><input id="i-age" type="text" inputmode="numeric" autocomplete="off" data-bind="info.age" value="' + esc(i.age) + '"></div></div>' +
+      '<div><label for="i-age">나이 (만)</label><input id="i-age" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 58 · 아기는 8개월" data-bind="info.age" value="' + esc(i.age) + '"></div></div>' +
       optRow("성별", SEX, i.sex, 'data-act="set" data-f="info.sex"') +
       optRow("지금 작성하는 분", INFORMANT, i.informant, 'data-act="set" data-f="info.informant"') + "</section>";
     h += hxGroup("pmh") + hxGroup("meds") + hxGroup("allergy") + hxGroup("surg");
@@ -236,12 +253,13 @@
       return chip(o[1], state.hx.recent[o[0]], 'data-act="hx" data-g="recent" data-v="' + o[0] + '"', "sm");
     }).join("") + "</div></section>";
     h += '<section class="card"><h2>생활 습관</h2>' +
+      '<div class="rows" id="row-adult"' + (isChild() ? " hidden" : "") + ">" +
       optRow("담배", SMOKE, l.smoke, 'data-act="set" data-f="life.smoke"') +
-      optRow("술", ALCOHOL, l.alcohol, 'data-act="set" data-f="life.alcohol"') +
+      optRow("술", ALCOHOL, l.alcohol, 'data-act="set" data-f="life.alcohol"') + "</div>" +
       '<div class="row"><p class="row-t">해당하면 눌러 주세요</p><div class="chips">' +
       chip("목을 많이 쓰는 일을 해요 (교사 · 상담 · 노래)", l.voice, 'data-act="flip" data-f="life.voice"', "sm") +
       chip("시끄러운 곳에서 일해요 · 이어폰을 오래 써요", l.noise, 'data-act="flip" data-f="life.noise"', "sm") + "</div></div>" +
-      (i.sex === "F" ? optRow("임신 · 수유", PREG, l.preg, 'data-act="set" data-f="life.preg"') : "") + "</section>";
+      '<div class="rows" id="row-preg"' + (askPreg() ? "" : " hidden") + ">" + optRow("임신 · 수유", PREG, l.preg, 'data-act="set" data-f="life.preg"') + "</div></section>";
     h += '<section class="card"><h2>의사에게 더 하고 싶은 말</h2><label class="etc" for="extra">걱정되는 점, 원하는 검사나 치료 등 무엇이든 적어 주세요</label><textarea id="extra" rows="3" data-bind="extra">' + esc(state.extra) + "</textarea></section>";
     return h;
   }
@@ -268,9 +286,10 @@
       var dt = koDetail(e);
       return "<li><b>" + (e.item ? esc(e.item.ko) : "<q>" + esc(e.free.text) + "</q>") + "</b>" + (e.id === m && count() > 1 ? ' <span class="tag">가장 불편</span>' : "") + (dt ? "<br><span>" + esc(dt) + "</span>" : "") + "</li>";
     }).join("") + '</ul><button type="button" class="link" data-act="go" data-v="details">자세한 내용 고치기</button></section>';
-    var rows = [["이름", state.info.name], ["나이", state.info.age ? "만 " + state.info.age + "세" : ""], ["성별", (find(SEX, state.info.sex) || [])[1]],
+    var rows = [["이름", state.info.name], ["나이", age().ko], ["성별", (find(SEX, state.info.sex) || [])[1]],
       [D.HX.pmh.ko, koHx("pmh")], [D.HX.meds.ko, koHx("meds")], [D.HX.allergy.ko, koHx("allergy")], [D.HX.surg.ko, koHx("surg")], [D.HX.recent.ko, koHx("recent")],
-      ["담배", (find(SMOKE, state.life.smoke) || [])[1]], ["술", (find(ALCOHOL, state.life.alcohol) || [])[1]], ["더 하고 싶은 말", state.extra]];
+      ["담배", (find(SMOKE, state.life.smoke) || [])[1]], ["술", (find(ALCOHOL, state.life.alcohol) || [])[1]], ["임신 · 수유", (find(PREG, preg()) || [])[1]], ["더 하고 싶은 말", state.extra]]
+      .filter(function (r) { return !((r[0] === "담배" || r[0] === "술") && isChild()) && !(r[0] === "임신 · 수유" && !askPreg()); });
     h += '<section class="card"><div class="card-h"><h2>건강 정보</h2><button type="button" class="link" data-act="go" data-v="history">고치기</button></div><dl class="kv">' + rows.map(function (r) {
       return "<dt>" + esc(r[0]) + "</dt><dd>" + (r[1] ? esc(r[1]) : '<span class="na">적지 않음</span>') + "</dd>";
     }).join("") + "</dl></section>";
@@ -286,26 +305,32 @@
   }
   function alerts() {
     var out = [], has = function (id) { return !!state.sel[id]; };
-    var durAt = function (id) { return idx(DUR, det(id).dur); };
+    var durAt = function (id) { return idx(DUR, dd(id).dur); };
     var push = function (s) { if (out.indexOf(s) === -1) out.push(s); };
-    state.order.forEach(function (id) { var it = lex.byId[id]; if (it && it.flag) push(it.flag); });
+    state.order.forEach(function (id) {
+      var it = lex.byId[id];
+      if (!it || !it.flag) return;
+      if (id === "hearing_sudden" && durAt(id) >= 5) push("Sudden hearing loss, onset > 1 month ago — audiometry (beyond usual treatment window)");
+      else push(it.flag);
+    });
     if (has("hoarseness") && durAt("hoarseness") >= 4) push("Hoarseness > 2 weeks — laryngoscopy indicated");
     if (has("lymph_node") && durAt("lymph_node") >= 4) push("Lymphadenopathy > 2 weeks — r/o malignancy (US ± FNA)");
     if (has("oral_ulcer") && durAt("oral_ulcer") >= 4) push("Oral ulcer > 2 weeks — r/o malignancy (consider biopsy)");
     if (has("sore_throat") && durAt("sore_throat") >= 5) push("Sore throat > 1 month — examine pharynx/larynx for neoplasm");
     var bleedRisk = state.hx.meds.anticoag || state.hx.meds.antiplatelet || state.hx.pmh.bleeding;
     if ((has("epistaxis") || has("bloody_mucus") || has("oral_bleed") || has("hemoptysis") || has("ear_bleed")) && bleedRisk) push("Bleeding symptom on anticoagulant/antiplatelet or with bleeding disorder");
-    var es = det("epistaxis").side, os = det("nasal_obstruction").side;
+    var es = dd("epistaxis").side, os = dd("nasal_obstruction").side;
     if (has("epistaxis") && has("nasal_obstruction") && es && es !== "B" && es === os) push("Unilateral nasal obstruction with epistaxis — r/o sinonasal neoplasm");
     if (has("facial_palsy") && (has("ear_vesicle") || has("ear_pain") || has("ear_postauricular"))) push("Facial palsy with otalgia/vesicles — r/o Ramsay Hunt syndrome");
     ["hearing_loss", "tinnitus"].forEach(function (id) {
-      var s = det(id).side;
+      var s = dd(id).side;
       if (has(id) && (s === "R" || s === "L")) push("Unilateral hearing loss/tinnitus — audiometry; consider retrocochlear evaluation if asymmetric");
     });
     var hn = ["hoarseness", "neck_mass", "lymph_node", "dysphagia", "oral_mass", "hemoptysis", "odynophagia"].filter(has);
-    if (state.life.smoke === "cur" && hn.length) push("Current smoker with " + hn.map(function (id) { return lex.byId[id].en.toLowerCase(); }).join(", ") + " — head & neck malignancy work-up");
-    if (state.life.preg === "yes" || state.life.preg === "maybe") push((state.life.preg === "yes" ? "Pregnant" : "Possibly pregnant") + " — caution with medication and imaging");
-    if (state.life.preg === "lact") push("Breastfeeding — caution with medication");
+    if (state.life.smoke === "cur" && !isChild() && hn.length) push("Current smoker with " + hn.map(function (id) { return lex.byId[id].en.toLowerCase(); }).join(", ") + " — head & neck malignancy work-up");
+    var pg = preg();
+    if (pg === "yes" || pg === "maybe") push((pg === "yes" ? "Pregnant" : "Possibly pregnant") + " — caution with medication and imaging");
+    if (pg === "lact") push("Breastfeeding — caution with medication");
     if (keys(state.hx.allergy).length || state.etc.allergy) push("Allergy reported: " + enHx("allergy"));
     return out;
   }
@@ -326,30 +351,32 @@
     var visits = es.filter(function (e) { return e.item && isVisit(e.id); });
     var frees = es.filter(function (e) { return e.free; });
     sym.sort(function (a, b) { return (b.id === m) - (a.id === m); });
-    var cc = "";
+    var cc = "", onlyVisit = !sym.length && !frees.length;
+    var visitText = function (e) { var v = e.item.en.replace(/^Visit: /, ""); return v.charAt(0).toUpperCase() + v.slice(1); };
     var me = es.filter(function (e) { return e.id === m; })[0];
-    if (me) {
+    if (onlyVisit) cc = visits.map(visitText).join("; ") + (visits.length ? " (visit purpose, no symptoms reported)" : "");
+    else if (me) {
       var d = det(m), side = find(SIDE, d.side), dur = find(DUR, d.dur);
       cc = (me.item ? me.item.en : '"' + me.free.text + '" (pt\'s words)') + (side ? ", " + side[2] : "") + (dur ? (dur[0] === "d0" ? ", " : ", for ") + dur[2] : "");
     }
     var social = [];
     var o;
-    if ((o = find(SMOKE, l.smoke))) social.push(o[2]);
-    if ((o = find(ALCOHOL, l.alcohol))) social.push("Alcohol: " + o[2].toLowerCase());
+    if (!isChild() && (o = find(SMOKE, l.smoke))) social.push(o[2]);
+    if (!isChild() && (o = find(ALCOHOL, l.alcohol))) social.push("Alcohol: " + o[2].toLowerCase());
     if (l.voice) social.push("Heavy/professional voice use");
     if (l.noise) social.push("Noise exposure (occupational/earphones)");
     return {
       when: now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()),
-      pt: [i.name, i.age ? i.age + " y" : "", (find(SEX, i.sex) || [])[2]].filter(Boolean).join(" · ") || "(not entered)",
+      pt: [i.name, age().en, (find(SEX, i.sex) || [])[2]].filter(Boolean).join(" · ") || "(not entered)",
       informant: i.informant === "guardian" ? "guardian/caregiver" : "",
       alerts: alerts(), cc: cc, main: m,
       sym: sym.map(function (e) { return { id: e.id, en: e.item.en, ko: e.item.ko, area: lex.areaById[e.item.areas[0]].en, det: enDetail(e) }; }),
-      visits: visits.map(function (e) { return e.item.en; }),
+      visits: onlyVisit ? [] : visits.map(visitText),
       frees: frees.map(function (e) {
         return { id: e.id, text: e.free.text, area: e.free.area ? lex.areaById[e.free.area].en : "", det: enDetail(e), hints: hints(e.free).map(function (x) { return x.en; }) };
       }),
       hx: [["PMH", enHx("pmh")], ["Medications", enHx("meds")], ["Allergies", enHx("allergy")], ["ENT surgical Hx", enHx("surg")], ["Recent events", enHx("recent")], ["Social", social.join("; ")],
-        ["Pregnancy", i.sex === "F" && l.preg ? find(PREG, l.preg)[2] : ""]].filter(function (r) { return r[0] !== "Pregnancy" || r[1]; }),
+        ["Pregnancy", preg() ? find(PREG, preg())[2] : ""]].filter(function (r) { return r[0] !== "Pregnancy" || r[1]; }),
       extra: state.extra
     };
   }
@@ -384,7 +411,7 @@
     h += '<article class="chart" lang="en">';
     h += '<header class="chart-h"><div><p class="eyebrow">ENT intake summary' + (state.sample ? " · SAMPLE DATA" : "") + '</p><h1 tabindex="-1">' + esc(s.pt) + "</h1></div><p class=\"mono\">" + esc(s.when) + (s.informant ? "<br>informant: " + esc(s.informant) : "") + "</p></header>";
     if (s.alerts.length) h += '<section class="alerts"><h2>Alerts</h2><ul>' + s.alerts.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul></section>";
-    if (s.visits.length) h += '<section class="sec"><h2>Visit</h2><ul class="plain">' + s.visits.map(function (v) { return "<li>" + esc(v.replace(/^Visit: /, "")) + "</li>"; }).join("") + "</ul></section>";
+    if (s.visits.length) h += '<section class="sec"><h2>Visit</h2><ul class="plain">' + s.visits.map(function (v) { return "<li>" + esc(v) + "</li>"; }).join("") + "</ul></section>";
     h += '<section class="sec"><h2>CC</h2><p class="cc">' + esc(s.cc || "—") + "</p></section>";
     if (s.sym.length) {
       h += '<section class="sec"><h2>HPI <span>patient-selected</span></h2><ol class="hpi">' + s.sym.map(function (x) {
@@ -446,7 +473,27 @@
     }
     if (keepId) { var el = document.getElementById(keepId); if (el) el.focus({ preventScroll: true }); }
   }
-  function go(step) { state.step = step; render(true); }
+  /* 단계마다 주소 끝(#details 등)을 바꿔, 태블릿에서 뒤로 가기를 해도 앱을 떠나지 않고 이전 단계로 가게 한다 */
+  function go(step) {
+    state.step = step;
+    try { if (location.hash !== "#" + step) location.hash = step; } catch (e) { /* 무시 */ }
+    render(true);
+  }
+  function allowed(step) {
+    if (step === "areas") return true;
+    if (step === "symptoms") return count() > 0 || keys(state.areas).length > 0;
+    return count() > 0;
+  }
+  window.addEventListener("hashchange", function () {
+    var h = location.hash.slice(1);
+    if (!VIEWS[h] || h === state.step) return;
+    if (!allowed(h)) { h = "areas"; try { location.replace("#areas"); } catch (e) { /* 무시 */ } }
+    state.step = h;
+    render(true);
+  });
+  window.addEventListener("beforeunload", function (e) {
+    if (count() && state.step !== "doctor") { e.preventDefault(); e.returnValue = ""; }
+  });
 
   function setPath(path, v) {
     var p = path.split("."), o = state;
@@ -492,7 +539,7 @@
       return true;
     },
     reset: function (d, el) {
-      if (Date.now() - resetArmed < 5000) { resetArmed = 0; state = fresh(); render(true); return true; }
+      if (Date.now() - resetArmed < 5000) { resetArmed = 0; state = fresh(); go("areas"); return true; }
       resetArmed = Date.now(); el.textContent = "지우고 새로 시작할까요? 한 번 더 누르세요";
       return true;
     }
@@ -512,11 +559,16 @@
     } else if (t.dataset.bind) {
       setPath(t.dataset.bind, t.value);
       var g = t.dataset.bind.split(".");
-      if (g[0] === "etc" && t.value && state.none[g[1]]) { state.none[g[1]] = false; render(false); }
+      if (g[0] === "etc" && t.value && state.none[g[1]]) {
+        state.none[g[1]] = false;
+        var c = app.querySelector('[data-act=hxnone][data-g="' + g[1] + '"]');
+        if (c) c.setAttribute("aria-pressed", "false");
+      }
+      if (t.dataset.bind === "info.age") syncAgeRows();
     }
   });
   app.addEventListener("keydown", function (ev) {
-    if (ev.key === "Enter" && !ev.isComposing && ev.target.dataset.search) {
+    if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229 && ev.target.dataset.search) {
       ev.preventDefault();
       ACT.addfree({ key: ev.target.dataset.search });
       render(false);
@@ -543,7 +595,11 @@
   }
 
   /* 열려 있는 화면이 새 버전으로 바뀔 때 입력 내용을 이어 받는다 (아티팩트 뷰어 전용, 없으면 무시) */
-  function start(d) { state = d && d.step && d.hx ? d : fresh(); render(false); }
+  function start(d) {
+    state = d && d.step && d.hx ? d : fresh();
+    try { if (location.hash !== "#" + state.step) location.replace("#" + state.step); } catch (e) { /* 무시 */ }
+    render(false);
+  }
   var hot = window.claude && window.claude.hot;
   try { if (hot && hot.snapshot) hot.snapshot(function () { return state; }); } catch (e) { /* 무시 */ }
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
