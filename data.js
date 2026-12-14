@@ -85,13 +85,12 @@
     earTrigger: { ko: "증상 전에 이런 일이 있었나요?", opts: [["면봉 · 귀이개로 귀를 팠어요", "recent cotton-swab use/ear picking"], ["귀에 물이 들어갔어요 (수영 · 샤워)", "water exposure"], ["귀를 부딪히거나 맞았어요", "ear trauma"], ["큰 소리를 들었어요 (공연 · 이어폰)", "loud noise exposure"], ["감기를 앓았어요", "preceding URI"], ["특별한 일은 없었어요", "no identifiable trigger"]] },
     earHx: { ko: "예전에 귀가 이런 적이 있었나요?", opts: [["중이염을 앓은 적 있어요", "h/o otitis media"], ["어릴 때 중이염이 잦았어요", "recurrent otitis media in childhood"], ["귀에서 진물이 난 적 있어요", "h/o otorrhea"], ["고막에 구멍이 있다고 들었어요", "known TM perforation"], ["예전에도 같은 증상이 있었어요", "similar episodes before"], ["처음이에요", "first episode"]] },
     hearingCheck: { ko: "TV를 보거나 통화할 때 듣는 건 어떤가요?", opts: [["전과 똑같이 잘 들려요", "no subjective hearing change"], ["불편한 쪽이 덜 들려요", "subjectively decreased hearing on affected side"], ["양쪽 다 덜 들려요", "subjectively decreased hearing, bilateral"], ["소리가 울리거나 멍하게 들려요", "muffled/echoing hearing"]] },
-    fullness: { ko: "먹먹한 느낌이 어떤가요?", opts: [["바깥 소리가 작게 들려요", "muffled external sound"], ["물이 찬 것 같아요", "fluid-filled sensation"], ["비행기 탈 때처럼 꽉 막혀요", "pressure sensation (airplane-like)"], ["침을 삼키면 잠깐 뚫려요", "transiently relieved by swallowing"], ["아침에 더 심해요", "worse in the morning"], ["계속 그래요", "constant"]] },
+    fullness: { ko: "먹먹한 느낌이 어떤가요?", opts: [["바깥 소리가 작게 들려요", "muffled external sound"], ["물이 찬 것 같아요", "fluid-filled sensation"], ["비행기 탈 때처럼 꽉 막혀요", "pressure sensation (airplane-like)"], ["침을 삼키면 잠깐 뚫려요", "transiently relieved by swallowing"], ["아침에 더 심해요", "worse in the morning"]] },
     vertigoFreq: { ko: "얼마나 자주 어지러운가요?", opts: [["한 번뿐이었어요", "single episode"], ["하루에도 여러 번", "multiple times a day"], ["일주일에 몇 번", "several times a week"], ["가끔 (몇 주 · 몇 달에 한 번)", "occasional (every few weeks/months)"], ["지금도 계속 어지러워요", "ongoing at present"]] },
     allergyHx: { ko: "코와 관련해 해당하는 것이 있나요?", opts: [["원래 비염이 있어요", "known rhinitis"], ["알레르기 검사를 받은 적 있어요", "prior allergy testing"], ["강아지 · 고양이를 키워요", "pet exposure (dog/cat)"], ["먼지 · 꽃가루에 심해져요", "worse with dust/pollen"], ["코 스프레이를 쓰고 있어요", "currently using nasal spray"], ["코 세척을 해요", "doing saline irrigation"]] },
     throatChar: { ko: "목이 어떤 느낌인가요?", opts: [["따갑고 아파요", "sore/burning"], ["긁힌 · 모래 낀 느낌", "scratchy"], ["뭔가 붙어 있거나 걸린 느낌", "foreign-body sensation"], ["침 삼킬 때 더 아파요", "worse on swallowing"], ["부은 느낌이에요", "sensation of swelling"]] },
-    voiceCourse: { ko: "목소리가 어떤가요?", opts: [["하루에도 여러 번 쉬었다 돌아와요", "fluctuates through the day"], ["계속 쉬어 있어요", "persistent"], ["감기 뒤부터 쉬었어요", "since a recent URI"], ["말을 많이 한 뒤부터", "after voice overuse"], ["점점 심해져요", "progressive"]] },
-    headacheChar: { ko: "머리가 어떻게 아픈가요?", opts: [["지끈 · 욱신거려요", "throbbing"], ["묵직하고 조여요", "pressing/band-like"], ["몇 초씩 찌릿해요", "brief stabbing (seconds)"], ["고개를 숙이면 심해요", "worse on bending forward"], ["어지럼과 같이 와요", "accompanied by dizziness"]] },
-    course: { ko: "요즘 어떻게 변했나요?", opts: [["점점 심해져요", "worsening"], ["비슷해요", "unchanged"], ["좋아지고 있어요", "improving"], ["좋아졌다가 다시 생겼어요", "recurred after improvement"]] }
+    voiceCourse: { ko: "목소리가 어떤가요?", opts: [["하루에도 여러 번 쉬었다 돌아와요", "fluctuates through the day"], ["계속 쉬어 있어요", "persistent"], ["감기 뒤부터 쉬었어요", "since a recent URI"], ["말을 많이 한 뒤부터", "after voice overuse"]] },
+    headacheChar: { ko: "머리가 어떻게 아픈가요?", opts: [["지끈 · 욱신거려요", "throbbing"], ["묵직하고 조여요", "pressing/band-like"], ["몇 초씩 찌릿해요", "brief stabbing (seconds)"], ["고개를 숙이면 심해요", "worse on bending forward"], ["어지럼과 같이 와요", "accompanied by dizziness"]] }
   };
 
   var S = [
@@ -137,7 +136,7 @@
     ["ear_numb", "ear,face", "다침 · 겉모습", "귀 주변 감각이 이상해요 · 저려요", "Periauricular paresthesia", ["$귀+저려|저리|감각|먹먹한감각|남의살|찌릿찌릿"], { lat: 1 }],
 
     /* ───────── 코 ───────── */
-    ["nasal_obstruction", "nose", "막힘 · 콧물", "코가 막혀요", "Nasal obstruction", ["$코+$막힘|숨쉬기|숨을못|숨이안|맹맹|안뚫|꽉", "코막힘|비폐색|비염|비중격", "숨쉬는게|숨쉬기|숨쉴때+불편|답답", "마스크+답답|숨막|숨이", "호흡+막힘|막혀|막히"], { lat: 1, q: ["obstruction", "allergyHx", "course"] }],
+    ["nasal_obstruction", "nose", "막힘 · 콧물", "코가 막혀요", "Nasal obstruction", ["$코+$막힘|숨쉬기|숨을못|숨이안|맹맹|안뚫|꽉", "코막힘|비폐색|비염|비중격", "숨쉬는게|숨쉬기|숨쉴때+불편|답답", "마스크+답답|숨막|숨이", "호흡+막힘|막혀|막히"], { lat: 1, q: ["obstruction", "allergyHx"] }],
     ["rhinorrhea", "nose", "막힘 · 콧물", "콧물이 나요", "Rhinorrhea", ["콧물|코물|비루|누런코|비염|축농증|부비동", "$코+흘러|흘리|줄줄|질질|주르륵|뚝뚝|나와|나오|나옴|훌쩍"], { lat: 1, q: ["rhinorrhea", "allergyHx"] }],
     ["pnd", "nose,throat", "막힘 · 콧물", "콧물이 목 뒤로 넘어가요", "Postnasal drip", ["후비루", "$코|콧물|가래+목뒤|목으로|뒤로|넘어가|넘어와|넘어감|삼켜|내려가", "목뒤+넘어|걸려|끈적", "축농증|부비동염", "코하고목사이|코와목사이|코랑목사이|코목사이", "위에서|위쪽에서|코뒤|목뒤+떨어지는느낌|내려오는느낌|넘어오는느낌|흘러내리"], {}],
     ["sneezing", "nose", "막힘 · 콧물", "재채기가 자주 나요", "Sneezing", ["재채기|재체기|제채기|에취|엣취|비염|알레르기"], { q: ["allergyHx"] }],
@@ -179,7 +178,7 @@
     ["throat_dry", "throat", "아픔", "목이 건조해요 · 바짝 말라요", "Throat dryness", ["목|목구멍|목안+건조|마르|말라|바짝|마른|타는|갈라"], {}],
     ["throat_burn", "throat", "아픔", "목이 화끈거려요 · 신물이 올라와요 · 속이 쓰려요", "Throat burning / acid regurgitation / heartburn (r/o LPR, GERD)", ["신물|쓴물|위산|역류|속쓰|속이쓰|가슴쓰|명치|트림|생목", "목+화끈|타는|뜨거|매운|시큼"], {}],
 
-    ["globus", "throat", "걸린 느낌 · 가래", "목에 뭐가 걸린 느낌이에요", "Globus sensation", ["이물감|매핵기", "목|목구멍|목안|목젖+걸린|걸려|걸리|붙어|붙은|낀|끼인|끼어|덩어리|뭐가있|뭔가있|달라붙|막힌|막혀|혹이있는|알약|머리카락|솜|응어리|껴|끼얹"], { q: ["course"] }],
+    ["globus", "throat", "걸린 느낌 · 가래", "목에 뭐가 걸린 느낌이에요", "Globus sensation", ["이물감|매핵기", "목|목구멍|목안|목젖+걸린|걸려|걸리|붙어|붙은|낀|끼인|끼어|덩어리|뭐가있|뭔가있|달라붙|막힌|막혀|혹이있는|알약|머리카락|솜|응어리|껴|끼얹"], { }],
     ["throat_fb", "throat", "걸린 느낌 · 가래", "생선 가시 · 음식이 목에 걸렸어요", "Pharyngeal foreign body suspected (e.g., fish bone)", ["가시|생선|뼈|뼛조각|닭뼈|알약+걸렸|걸린|걸려|박혔|박힌|삼켰|삼킨|넘어갔", "가시"], { lat: 1 }],
     ["throat_phlegm", "throat,cough", "걸린 느낌 · 가래", "목에 가래가 낀 느낌이에요 (잘 안 뱉어져요)", "Sensation of mucus in the throat / throat phlegm", ["가래+낀|끼|걸|붙|안뱉|안나|못뱉|달라붙|그렁|끈적|있는느낌|차|찬", "목+끈적|그렁"], {}],
     ["throat_clearing", "throat,child", "걸린 느낌 · 가래", "자꾸 헛기침을 해요 · 목을 가다듬어요 (큼큼 · 켁켁)", "Frequent throat clearing", ["헛기침|큼큼|흠흠|음음|켁켁|캑캑|컥컥|크흠|가다듬|목청"], {}],

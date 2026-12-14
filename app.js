@@ -12,7 +12,7 @@
   var SIDE = [["R", "오른쪽", "Rt."], ["L", "왼쪽", "Lt."], ["B", "양쪽", "Bilateral"]];
   var DUR = [["d0", "오늘", "since today"], ["d3", "2~3일", "2–3 days"], ["d7", "4~7일", "4–7 days"], ["w2", "1~2주", "1–2 weeks"], ["w4", "2~4주", "2–4 weeks"], ["m3", "1~3개월", "1–3 months"], ["m12", "3개월~1년", "3–12 months"], ["y1", "1년 넘음", "> 1 year"]];
   var SEV = [["1", "조금 불편", "mild"], ["2", "꽤 불편", "moderate"], ["3", "못 참을 정도", "severe"]];
-  var COURSE = [["const", "계속 그래요", "constant"], ["inter", "있다 없다 해요", "intermittent"], ["prog", "점점 심해져요", "progressive"], ["impr", "나아지는 중", "improving"], ["recur", "자주 재발해요", "recurrent"]];
+  var COURSE = [["const", "계속 그래요", "constant"], ["inter", "있다 없다 해요", "intermittent"], ["prog", "점점 심해져요", "progressive"], ["impr", "나아지는 중", "improving"], ["recur", "자주 재발해요", "recurrent"], ["relapse", "좋아졌다가 다시 생겼어요", "recurred after improvement"]];
   var SMOKE = [["never", "안 피워요", "Never smoker"], ["ex", "끊었어요", "Ex-smoker"], ["cur", "피워요", "Current smoker"]];
   var ALCOHOL = [["no", "안 마셔요", "None"], ["some", "가끔", "Occasional"], ["often", "자주 (주 3회 이상)", "Frequent (≥3×/week)"]];
   var PREG = [["no", "해당 없음", "Not pregnant"], ["yes", "임신 중", "Pregnant"], ["maybe", "가능성 있음", "Possibly pregnant"], ["lact", "수유 중", "Breastfeeding"]];

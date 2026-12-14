@@ -166,6 +166,24 @@ async function overflow(page) { return page.evaluate(function () { return docume
   check("V10 새 환자 시작 뒤 뒤로 가도 이전 환자 정보가 안 보임", body.indexOf("김○○") === -1 && body.indexOf("Sudden hearing loss") === -1);
   await p.context().close();
 
+  /* V11 · 질문이 많이 붙은 증상들을 고르면, 한 카드 안에 같은 선택지가 두 번 나오지 않음 */
+  p = await open(browser);
+  await say(p, "main", "코"); await p.fill("#s-main", "");
+  for (var a of ["ear", "nose", "throat", "voice", "dizzy"]) await p.click('[data-act=area][data-id="' + a + '"]');
+  await next(p);
+  for (var id of ["ear_pain", "ear_fullness", "tinnitus", "hearing_loss", "nasal_obstruction", "rhinorrhea", "sneezing", "sore_throat", "globus", "hoarseness", "vertigo"])
+    await p.click('[data-act=toggle][data-id="' + id + '"]');
+  await next(p);
+  var dups = await p.$$eval(".card", function (cards) {
+    return cards.map(function (c) {
+      var seen = {}, d = [];
+      c.querySelectorAll(".chip").forEach(function (b) { var t = b.textContent.trim(); if (seen[t]) d.push(t); seen[t] = 1; });
+      return d.length ? c.querySelector("h2").textContent + ": " + d.join(", ") : "";
+    }).filter(Boolean);
+  });
+  check("V11 한 증상 카드 안에 같은 선택지가 두 번 나오지 않음", !dups.length, dups.join(" / "));
+  await p.context().close();
+
   await browser.close();
   var fail = results.filter(function (r) { return !r.ok; });
   results.forEach(function (r) { console.log((r.ok ? "✓ " : "✗ ") + r.name + (r.ok || !r.detail ? "" : "   → " + r.detail)); });
