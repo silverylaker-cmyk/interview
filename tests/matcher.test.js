@@ -155,7 +155,20 @@ var CASES = [
   ["막혀요", "nasal_obstruction", "nose"],
   ["피나요", "epistaxis", "nose"],
   ["부었어요", "sore_throat", "throat"],
-  ["따가워요", "sore_throat", "throat"]
+  ["따가워요", "sore_throat", "throat"],
+
+  /* 진료 대본에서 확인한 지역 말투 · 표현 */
+  ["기가 아파요", "ear_pain"],
+  ["기가 먹먹해요", "ear_fullness"],
+  ["목소리가 신다", "hoarseness"],
+  ["덜 들리는 것 같아요", "hearing_loss"],
+  ["귀에서 잉잉 소리", "tinnitus"],
+  ["면봉으로 귀를 자주 파요", "ear_picking"],
+  ["멘봉을 매일 써요", "ear_picking"],
+  ["코하고 목 사이가 걸려요", "pnd"],
+  ["목에 뭐가 껴있어요", "globus"],
+  ["말하는 게 울려요", "autophony"],
+  ["팡팡 터지는 소리", "ear_pop", "ear"]
 ];
 
 /* 엉뚱하게 걸리면 안 되는 말: [환자 표현, 확실한 일치로 나오면 안 되는 증상 id] */
@@ -172,7 +185,10 @@ var NOT = [
   ["열은 없어요", "fever"],
   ["약 알레르기가 있어요", "sneezing"],
   ["목소리가 떨려요", "chills"],
-  ["아파트에 살아요", "ear_pain"]
+  ["아파트에 살아요", "ear_pain"],
+  ["기가 막히게 좋아요", "ear_pain"],
+  ["기도가 막힌 것 같아요", "ear_fullness"],
+  ["뒤에서 떨어져서 다쳤어요", "pnd"]
 ];
 
 var fail = 0;

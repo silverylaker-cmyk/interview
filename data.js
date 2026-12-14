@@ -36,7 +36,12 @@
     ["왱왱", "윙윙"], ["앵앵", "윙윙"], ["쐐", "쏴"], ["찌르르", "찡"], ["징징", "찡"], ["지잉", "찡"],
     ["알러지", "알레르기"], ["알레르겐", "알레르기"],
     /* 약 · 음식 알레르기는 건강 정보 화면에서 묻는다. 증상 후보(재채기 등)로 잡히지 않게 바꿔 둔다 */
-    ["약알레르기", "약과민"], ["약물알레르기", "약과민"], ["음식알레르기", "음식과민"], ["항생제알레르기", "약과민"]
+    ["약알레르기", "약과민"], ["약물알레르기", "약과민"], ["음식알레르기", "음식과민"], ["항생제알레르기", "약과민"],
+    /* 진료 대본에서 확인한 지역 말투 (경상도 귀→기 · 쉬→시) · 소리 나는 대로 쓴 말. "기가 막히다" · "기도"는 건드리지 않게 증상 말과 붙은 형태만 */
+    ["기가잘안들", "귀가잘안들"], ["기가안들", "귀가안들"], ["기가아파", "귀가아파"], ["기가아프", "귀가아프"], ["기가먹먹", "귀가먹먹"], ["기가멍", "귀가멍"],
+    ["기가가려", "귀가가려"], ["기가간지", "귀가간지"], ["기가통증", "귀가통증"], ["기에서소리", "귀에서소리"], ["기가울려", "귀가울려"], ["기만아프", "귀만아프"],
+    ["목소리가신다", "목소리가쉰다"], ["목소리가신거", "목소리가쉰거"], ["자주신다", "자주쉰다"], ["잘신다", "잘쉰다"], ["목이신다", "목이쉰다"], ["목이시었", "목이쉬었"],
+    ["묵묵하", "먹먹하"], ["묵묵해", "먹먹해"], ["멘봉", "면봉"]
   ];
 
   var AREAS = [
@@ -57,16 +62,16 @@
 
   /* 추가 질문 묶음: [한글, 영어] */
   var Q = {
-    painChar: { ko: "어떻게 아픈가요?", opts: [["욱신욱신 · 쑤셔요", "throbbing"], ["찌릿 · 콕콕 찔러요", "sharp/stabbing"], ["묵직하게 아파요", "dull"], ["화끈 · 따가워요", "burning"], ["누르면 아파요", "tender to touch"]] },
+    painChar: { ko: "어떻게 아픈가요?", opts: [["욱신욱신 · 쑤셔요", "throbbing"], ["찌릿 · 콕콕 찔러요", "sharp/stabbing"], ["묵직하게 아파요", "dull"], ["화끈 · 따가워요", "burning"], ["누르면 아파요", "tender to touch"], ["가끔 한 번씩 아파요", "intermittent"], ["계속 아파요", "constant"]] },
     discharge: { ko: "어떤 것이 나오나요?", opts: [["맑은 물", "serous/watery"], ["누런 고름", "purulent"], ["끈적한 것", "mucoid"], ["피가 섞임", "bloody"], ["냄새가 남", "foul-smelling"]] },
     rhinorrhea: { ko: "콧물이 어떤가요?", opts: [["맑은 물 같아요", "watery/clear"], ["끈적 · 하얘요", "mucoid"], ["누렇거나 초록색", "purulent (yellow-green)"], ["피가 섞여요", "blood-tinged"], ["냄새가 나요", "foul-smelling"]] },
     obstruction: { ko: "어떻게 막히나요?", opts: [["항상 막혀요", "constant"], ["양쪽이 번갈아", "alternating sides"], ["누우면 심해요", "worse when supine"], ["밤 · 아침에 심해요", "worse at night/morning"], ["환절기 · 특정 계절에", "seasonal"]] },
-    tinnitus: { ko: "어떤 소리인가요?", opts: [["삐— (높은 소리)", "high-pitched ringing"], ["윙 · 웅— (낮은 소리)", "low-pitched humming/buzzing"], ["쏴 · 쉬— (바람 · 물소리)", "hissing/rushing"], ["매미 · 귀뚜라미 소리", "cicada/cricket-like"], ["조용할 때 · 밤에 심해요", "worse in quiet/at night"], ["잠을 못 잘 정도", "disturbs sleep"]] },
+    tinnitus: { ko: "어떤 소리인가요?", opts: [["삐— (높은 소리)", "high-pitched ringing"], ["윙 · 웅— (낮은 소리)", "low-pitched humming/buzzing"], ["쏴 · 쉬— (바람 · 물소리)", "hissing/rushing"], ["매미 · 귀뚜라미 소리", "cicada/cricket-like"], ["조용할 때 · 밤에 심해요", "worse in quiet/at night"], ["잠을 못 잘 정도", "disturbs sleep"], ["매일 들려요", "daily"], ["가끔 들려요", "intermittent"]] },
     onsetMode: { ko: "어떻게 시작됐나요?", opts: [["갑자기", "sudden onset"], ["서서히", "gradual onset"], ["좋았다 나빴다 해요", "fluctuating"]] },
     hearing: { ko: "어떤 때 불편한가요?", opts: [["갑자기 안 들려요", "sudden onset"], ["서서히 나빠졌어요", "gradual onset"], ["좋았다 나빴다 해요", "fluctuating"], ["시끄러운 곳에서 특히", "worse in background noise"], ["전화 통화가 어려워요", "difficulty on the phone"]] },
     vertigoDur: { ko: "한 번 어지러우면 얼마나 가나요?", opts: [["몇 초 ~ 1분", "lasts seconds to 1 min"], ["몇 분 ~ 몇십 분", "lasts minutes"], ["몇 시간", "lasts hours"], ["하루 종일 계속", "continuous (>24 h)"]] },
     vertigoTrig: { ko: "언제 어지러운가요?", opts: [["눕거나 돌아누울 때", "on lying down/rolling over in bed"], ["고개를 숙이거나 젖힐 때", "on looking up/bending down"], ["일어설 때", "on standing up"], ["가만히 있어도", "spontaneous (at rest)"], ["걸을 때", "when walking"]] },
-    cough: { ko: "어떤 기침인가요?", opts: [["마른기침", "dry"], ["가래 기침", "productive"], ["밤 · 새벽에 심해요", "nocturnal"], ["누우면 심해요", "worse when supine"], ["말할 때 · 찬 공기에", "triggered by talking/cold air"], ["식사 후에", "postprandial"]] },
+    cough: { ko: "어떤 기침인가요?", opts: [["마른기침", "dry"], ["가래 기침", "productive"], ["밤 · 새벽에 심해요", "nocturnal"], ["누우면 심해요", "worse when supine"], ["말할 때 · 찬 공기에", "triggered by talking/cold air"], ["식사 후에", "postprandial"], ["감기 뒤로 계속 남아 있어요", "persisting after a cold (post-viral)"]] },
     sputum: { ko: "가래가 어떤가요?", opts: [["하얗거나 맑아요", "white/clear"], ["누래요", "yellow"], ["초록색", "green"], ["피가 섞여요", "blood-tinged"], ["끈적해서 안 뱉어져요", "tenacious"]] },
     massLoc: { ko: "어디에 있나요?", opts: [["턱 밑", "submandibular"], ["귀 밑 · 귀 앞", "parotid/periauricular"], ["목 옆", "lateral neck"], ["목 앞 가운데", "anterior midline"], ["쇄골 위", "supraclavicular"], ["뒷목", "posterior neck"]] },
     massChar: { ko: "어떤가요?", opts: [["누르면 아파요", "tender"], ["안 아파요", "non-tender"], ["점점 커져요", "enlarging"], ["커졌다 작아졌다", "fluctuating in size"], ["딱딱해요", "hard"], ["말랑해요", "soft"], ["여러 개", "multiple"]] },
@@ -75,38 +80,50 @@
     timing: { ko: "언제 심한가요?", opts: [["아침에", "worse in the morning"], ["밤에", "worse at night"], ["식사 후에", "worse after meals"], ["말을 많이 한 뒤", "worse after voice use"]] },
     swallow: { ko: "무엇이 안 넘어가나요?", opts: [["물 · 음료", "liquids"], ["밥 · 고기 같은 덩어리", "solids"], ["알약", "pills"]] },
     snore: { ko: "얼마나 고나요?", opts: [["매일", "nightly"], ["피곤하거나 술 마신 날만", "only when tired/after alcohol"], ["옆방에서도 들릴 정도", "loud (audible in the next room)"], ["같이 자는 사람이 알려 줌", "reported by bed partner"]] },
-    smell: { ko: "언제부터, 얼마나?", opts: [["감기 · 코로나 뒤부터", "post-viral (URI/COVID-19)"], ["머리를 다친 뒤부터", "post-traumatic"], ["전혀 못 맡아요", "complete loss"], ["조금은 맡아요", "partial loss"], ["좋았다 나빴다 해요", "fluctuating"]] }
+    smell: { ko: "언제부터, 얼마나?", opts: [["감기 · 코로나 뒤부터", "post-viral (URI/COVID-19)"], ["머리를 다친 뒤부터", "post-traumatic"], ["전혀 못 맡아요", "complete loss"], ["조금은 맡아요", "partial loss"], ["좋았다 나빴다 해요", "fluctuating"]] },
+    /* 아래는 진료 대본에서 의사가 증상별로 거의 매번 더 묻는 질문 */
+    earTrigger: { ko: "증상 전에 이런 일이 있었나요?", opts: [["면봉 · 귀이개로 귀를 팠어요", "recent cotton-swab use/ear picking"], ["귀에 물이 들어갔어요 (수영 · 샤워)", "water exposure"], ["귀를 부딪히거나 맞았어요", "ear trauma"], ["큰 소리를 들었어요 (공연 · 이어폰)", "loud noise exposure"], ["감기를 앓았어요", "preceding URI"], ["특별한 일은 없었어요", "no identifiable trigger"]] },
+    earHx: { ko: "예전에 귀가 이런 적이 있었나요?", opts: [["중이염을 앓은 적 있어요", "h/o otitis media"], ["어릴 때 중이염이 잦았어요", "recurrent otitis media in childhood"], ["귀에서 진물이 난 적 있어요", "h/o otorrhea"], ["고막에 구멍이 있다고 들었어요", "known TM perforation"], ["예전에도 같은 증상이 있었어요", "similar episodes before"], ["처음이에요", "first episode"]] },
+    hearingCheck: { ko: "TV를 보거나 통화할 때 듣는 건 어떤가요?", opts: [["전과 똑같이 잘 들려요", "no subjective hearing change"], ["불편한 쪽이 덜 들려요", "subjectively decreased hearing on affected side"], ["양쪽 다 덜 들려요", "subjectively decreased hearing, bilateral"], ["소리가 울리거나 멍하게 들려요", "muffled/echoing hearing"]] },
+    fullness: { ko: "먹먹한 느낌이 어떤가요?", opts: [["바깥 소리가 작게 들려요", "muffled external sound"], ["물이 찬 것 같아요", "fluid-filled sensation"], ["비행기 탈 때처럼 꽉 막혀요", "pressure sensation (airplane-like)"], ["침을 삼키면 잠깐 뚫려요", "transiently relieved by swallowing"], ["아침에 더 심해요", "worse in the morning"], ["계속 그래요", "constant"]] },
+    vertigoFreq: { ko: "얼마나 자주 어지러운가요?", opts: [["한 번뿐이었어요", "single episode"], ["하루에도 여러 번", "multiple times a day"], ["일주일에 몇 번", "several times a week"], ["가끔 (몇 주 · 몇 달에 한 번)", "occasional (every few weeks/months)"], ["지금도 계속 어지러워요", "ongoing at present"]] },
+    allergyHx: { ko: "코와 관련해 해당하는 것이 있나요?", opts: [["원래 비염이 있어요", "known rhinitis"], ["알레르기 검사를 받은 적 있어요", "prior allergy testing"], ["강아지 · 고양이를 키워요", "pet exposure (dog/cat)"], ["먼지 · 꽃가루에 심해져요", "worse with dust/pollen"], ["코 스프레이를 쓰고 있어요", "currently using nasal spray"], ["코 세척을 해요", "doing saline irrigation"]] },
+    throatChar: { ko: "목이 어떤 느낌인가요?", opts: [["따갑고 아파요", "sore/burning"], ["긁힌 · 모래 낀 느낌", "scratchy"], ["뭔가 붙어 있거나 걸린 느낌", "foreign-body sensation"], ["침 삼킬 때 더 아파요", "worse on swallowing"], ["부은 느낌이에요", "sensation of swelling"]] },
+    voiceCourse: { ko: "목소리가 어떤가요?", opts: [["하루에도 여러 번 쉬었다 돌아와요", "fluctuates through the day"], ["계속 쉬어 있어요", "persistent"], ["감기 뒤부터 쉬었어요", "since a recent URI"], ["말을 많이 한 뒤부터", "after voice overuse"], ["점점 심해져요", "progressive"]] },
+    headacheChar: { ko: "머리가 어떻게 아픈가요?", opts: [["지끈 · 욱신거려요", "throbbing"], ["묵직하고 조여요", "pressing/band-like"], ["몇 초씩 찌릿해요", "brief stabbing (seconds)"], ["고개를 숙이면 심해요", "worse on bending forward"], ["어지럼과 같이 와요", "accompanied by dizziness"]] },
+    course: { ko: "요즘 어떻게 변했나요?", opts: [["점점 심해져요", "worsening"], ["비슷해요", "unchanged"], ["좋아지고 있어요", "improving"], ["좋아졌다가 다시 생겼어요", "recurred after improvement"]] }
   };
 
   var S = [
     /* ───────── 귀 ───────── */
-    ["ear_pain", "ear", "아픔", "귀가 아파요", "Otalgia", ["$귀+$아픔", "이통", "귓속+$아픔", "중이염|외이도염"], { lat: 1, q: ["painChar"] }],
+    ["ear_pain", "ear", "아픔", "귀가 아파요", "Otalgia", ["$귀+$아픔", "이통", "귓속+$아픔", "중이염|외이도염"], { lat: 1, q: ["painChar", "earTrigger", "earHx", "hearingCheck"] }],
     ["ear_pain_touch", "ear", "아픔", "귀를 만지거나 당기면 아파요", "Tragal tenderness / pain on auricular traction", ["$귀+만지|당기|누르|건드|이어폰+$아픔", "귓바퀴+$아픔", "외이도염"], { lat: 1 }],
     ["ear_pain_chew", "ear,face", "아픔", "씹거나 입 벌릴 때 귀 앞이 아파요", "Preauricular pain on mastication (r/o TMJ disorder)", ["씹|입벌|하품+$귀+$아픔", "귀앞+$아픔"], { lat: 1 }],
     ["ear_pain_swallow", "ear,throat", "아픔", "침 삼킬 때 귀까지 아파요", "Referred otalgia on swallowing", ["삼키|삼킬|넘길+$귀+$아픔"], { lat: 1 }],
     ["ear_postauricular", "ear", "아픔", "귀 뒤가 아프거나 부었어요", "Postauricular pain/swelling", ["귀뒤|귀뒷|귀뒤쪽+$아픔|$부음|$혹"], { lat: 1, flag: "Postauricular pain/swelling — r/o mastoiditis; may precede facial palsy" }],
 
-    ["ear_fullness", "ear", "먹먹함", "귀가 먹먹해요 · 막힌 느낌이에요", "Aural fullness", ["먹먹|멍멍|벙벙", "$귀+$막힘", "$귀+꽉|압력|압박|멍한|멍해|멍하|멍멍", "이충만|이폐쇄|중이염|메니에르|이관", "$귀+비행기|터널"], { lat: 1 }],
+    ["ear_fullness", "ear", "먹먹함", "귀가 먹먹해요 · 막힌 느낌이에요", "Aural fullness", ["먹먹|멍멍|벙벙", "$귀+$막힘", "$귀+꽉|압력|압박|멍한|멍해|멍하|멍멍", "이충만|이폐쇄|중이염|메니에르|이관", "$귀+비행기|터널", "$귀+막막"], { lat: 1, q: ["fullness", "earTrigger", "earHx", "hearingCheck"] }],
     ["ear_water", "ear", "먹먹함", "귀에 물이 들어간 느낌 · 찰랑거려요", "Sensation of fluid in the ear", ["$귀+물이|물들|물찬|물속|찰랑|출렁|꿀렁"], { lat: 1 }],
-    ["ear_pop", "ear", "먹먹함", "귀가 뻥 뚫리지 않아요 · 침 삼키면 딱딱 소리가 나요", "Difficulty equalizing ear pressure / crackling on swallowing (Eustachian tube dysfunction sx)", ["$귀+뚫리|뚫려|뚫어|펑|뻥", "삼키|삼킬|침+$귀+딱|소리"], { lat: 1 }],
+    ["ear_pop", "ear", "먹먹함", "귀가 뻥 뚫리지 않아요 · 침 삼키면 딱딱 소리가 나요", "Difficulty equalizing ear pressure / crackling on swallowing (Eustachian tube dysfunction sx)", ["$귀+뚫리|뚫려|뚫어|펑|뻥|팡|터지는소리", "삼키|삼킬|침+$귀+딱|소리"], { lat: 1 }],
     ["ear_baro", "ear", "먹먹함", "비행기 · 다이빙 · 수영 뒤부터 귀가 이상해요", "Ear symptoms after flight/diving/swimming (r/o barotrauma, otitis externa)", ["비행기|다이빙|잠수|스쿠버|수영|물놀이|워터파크+$귀"], { lat: 1 }],
 
-    ["tinnitus", "ear", "소리", "귀에서 소리가 나요 (삐— · 윙— · 웅—)", "Tinnitus", ["이명|귀울림|귀울음", "$귀+소리가나|소리나|소리가들|울려|울림|울리|울어|삐|윙|웅|쉬|쏴|찡", "삐소리|윙소리|웅소리|삐하는|윙하는|웅하는|위잉|우웅|삐이|윙윙|메니에르", "매미|귀뚜라미|벌레우는|기계소리|전기소리|전선|바람소리|물흐르는소리|김빠지는"], { lat: 1, q: ["tinnitus"] }],
+    ["tinnitus", "ear", "소리", "귀에서 소리가 나요 (삐— · 윙— · 웅—)", "Tinnitus", ["이명|귀울림|귀울음", "$귀+소리가나|소리나|소리가들|울려|울림|울리|울어|삐|윙|웅|쉬|쏴|찡", "삐소리|윙소리|웅소리|삐하는|윙하는|웅하는|위잉|우웅|삐이|윙윙|메니에르", "매미|귀뚜라미|벌레우는|기계소리|전기소리|전선|바람소리|물흐르는소리|김빠지는", "잉잉|이잉|맴맹|매앵|지지직|찌지직|치지직|풍소리|나만들리|나만듣|혼자만들|본인만들|본인만듣"], { lat: 1, q: ["tinnitus", "earTrigger", "hearingCheck"] }],
     ["tinnitus_puls", "ear", "소리", "귀에서 심장 뛰는 소리 · 맥박 소리가 나요", "Pulsatile tinnitus", ["$귀+심장|맥박|두근|쿵쿵|쿵쾅|박동|욱욱|쉭쉭", "박동성"], { lat: 1, flag: "Pulsatile tinnitus — consider vascular evaluation" }],
     ["tinnitus_click", "ear", "소리", "귀에서 딸깍 · 딱딱 · 두두둑 소리가 나요", "Clicking tinnitus (r/o middle-ear/palatal myoclonus)", ["$귀+딸깍|딱딱|두두둑|따닥|타닥|톡톡|틱틱|딱소리|덜그럭|떨리는소리|파르르"], { lat: 1 }],
-    ["ear_rustle", "ear", "소리", "귀 안에서 부스럭 · 바스락거려요 (뭐가 움직이는 느낌)", "Rustling noise / moving sensation in the ear canal (r/o cerumen, hair, foreign body)", ["$귀+부스럭|바스락|버석|사각|움직이|움직여|굴러|달그락|서걱|꿈틀|꼼지락|기어다|기어가"], { lat: 1 }],
-    ["autophony", "ear", "소리", "내 목소리 · 숨소리가 귀에서 울려요", "Autophony", ["내목소리|제목소리|자기목소리|말소리|숨소리+울려|울림|울리|크게들|들려", "동굴|자성강청|이관개방"], { lat: 1 }],
+    ["ear_rustle", "ear", "소리", "귀 안에서 부스럭 · 바스락거려요 (뭐가 움직이는 느낌)", "Rustling noise / moving sensation in the ear canal (r/o cerumen, hair, foreign body)", ["$귀+부스럭|바스락|버석|부석|사각|움직이|움직여|굴러|달그락|서걱|꿈틀|꼼지락|기어다|기어가"], { lat: 1 }],
+    ["autophony", "ear", "소리", "내 목소리 · 숨소리가 귀에서 울려요", "Autophony", ["내목소리|제목소리|자기목소리|말소리|숨소리+울려|울림|울리|크게들|들려", "동굴|자성강청|이관개방", "말하는게|말할때|내가말하|내말이+울려|울리|울림|크게들"], { lat: 1 }],
 
-    ["hearing_loss", "ear", "듣기", "소리가 잘 안 들려요", "Hearing loss", ["안들|못들|잘안들|안들려|들리지않|귀가어두|가는귀|귀먹|난청|청력", "$귀+작게들|멀게들|희미"], { lat: 1, q: ["hearing"] }],
-    ["hearing_sudden", "ear", "듣기", "갑자기 한쪽 귀가 안 들려요", "Sudden hearing loss", ["갑자기|갑작|자고일어나|어느날+안들|못들|먹먹|청력", "돌발성"], { lat: 1, flag: "Sudden hearing loss — urgent audiometry (SSNHL treatment window)" }],
+    ["hearing_loss", "ear", "듣기", "소리가 잘 안 들려요", "Hearing loss", ["안들|못들|잘안들|안들려|들리지않|귀가어두|가는귀|귀먹|난청|청력", "$귀+작게들|멀게들|희미", "덜들리|덜들려|덜들린|들리지도않"], { lat: 1, q: ["hearing", "earHx"] }],
+    ["hearing_sudden", "ear", "듣기", "갑자기 한쪽 귀가 안 들려요", "Sudden hearing loss", ["갑자기|갑작|자고일어나|어느날+안들|못들|먹먹|청력", "돌발성"], { lat: 1, q: ["earTrigger"], flag: "Sudden hearing loss — urgent audiometry (SSNHL treatment window)" }],
     ["speech_discrim", "ear", "듣기", "소리는 들리는데 말이 또렷하지 않아요 (웅얼거리게 들림, 자꾸 되물음)", "Poor speech discrimination (hears but cannot understand)", ["웅얼|웅웅거리게들|또렷|말귀|못알아듣|못알아들|되묻|되물|뭐라고|티비소리|TV소리|텔레비전소리|볼륨|분간|분별"], {}],
-    ["hyperacusis", "ear", "듣기", "소리가 너무 크게 · 울려서 들려요, 소리에 예민해요", "Hyperacusis / sound sensitivity", ["소리+예민|민감|크게들|시끄럽게|거슬|괴로", "청각과민", "소리+울려들|울려서|쩌렁|깨지는"], { lat: 1 }],
+    ["hyperacusis", "ear", "듣기", "소리가 너무 크게 · 울려서 들려요, 소리에 예민해요", "Hyperacusis / sound sensitivity", ["소리+예민|민감|크게들|시끄럽게|거슬|괴로|확대", "청각과민", "소리+울려들|울려서|쩌렁|깨지는"], { lat: 1 }],
     ["dysacusis", "ear", "듣기", "소리가 이상하게 (찌그러져 · 두 개로) 들려요", "Distorted hearing (dysacusis / diplacusis)", ["소리|말이|말소리|목소리|음악|들려|들리|들림+찌그러|이상하게들|두개로|겹쳐|로봇|기계음|음정이다르|음이다르|갈라져들|깨져들|깨지는"], { lat: 1 }],
 
-    ["otorrhea", "ear", "진물 · 가려움", "귀에서 물 · 진물 · 고름이 나와요", "Otorrhea", ["$귀+진물|고름|물이나|물나|물이흘|흘러|질질|줄줄|농|분비물|축축|젖어|귀젖|뭐가나|노란물|누런", "이루|중이염"], { lat: 1, q: ["discharge"] }],
+    ["otorrhea", "ear", "진물 · 가려움", "귀에서 물 · 진물 · 고름이 나와요", "Otorrhea", ["$귀+진물|고름|물이나|물나|물이흘|흘러|질질|줄줄|농|분비물|축축|젖어|귀젖|뭐가나|노란물|누런", "이루|중이염"], { lat: 1, q: ["discharge", "earTrigger", "earHx"] }],
     ["ear_bleed", "ear", "진물 · 가려움", "귀에서 피가 나요", "Otorrhagia (bleeding from the ear)", ["$귀+$피"], { lat: 1 }],
     ["ear_odor", "ear", "진물 · 가려움", "귀에서 냄새가 나요", "Malodorous ear / foul-smelling otorrhea", ["$귀+$냄새"], { lat: 1 }],
-    ["ear_itch", "ear", "진물 · 가려움", "귀가 가려워요 · 간지러워요", "Ear pruritus", ["$귀+$가려움", "외이도염"], { lat: 1 }],
+    ["ear_itch", "ear", "진물 · 가려움", "귀가 가려워요 · 간지러워요", "Ear pruritus", ["$귀+$가려움", "외이도염"], { lat: 1, q: ["earTrigger"] }],
+    ["ear_picking", "ear", "진물 · 가려움", "귀를 자주 파요 · 면봉을 자주 써요", "Habitual ear canal manipulation (cotton-swab/ear-pick use)", ["면봉|귀이개|귀후비개|귀파개|귀쑤시개", "$귀+자주|자꾸|매일|습관|많이+파|팠|후벼|후비|쑤셔|쑤시"], { lat: 1 }],
     ["cerumen", "ear", "진물 · 가려움", "귀지가 많아요 · 귀지가 막은 것 같아요", "Cerumen (impaction suspected)", ["귀지|귓밥|귀밥|귀청소|귀파"], { lat: 1 }],
     ["ear_dry", "ear", "진물 · 가려움", "귀 안이 건조하고 각질 · 딱지가 생겨요", "Ear canal dryness / scaling / crusting", ["$귀+건조|각질|딱지|비듬|허옇|벗겨|껍질"], { lat: 1 }],
 
@@ -120,11 +137,11 @@
     ["ear_numb", "ear,face", "다침 · 겉모습", "귀 주변 감각이 이상해요 · 저려요", "Periauricular paresthesia", ["$귀+저려|저리|감각|먹먹한감각|남의살|찌릿찌릿"], { lat: 1 }],
 
     /* ───────── 코 ───────── */
-    ["nasal_obstruction", "nose", "막힘 · 콧물", "코가 막혀요", "Nasal obstruction", ["$코+$막힘|숨쉬기|숨을못|숨이안|맹맹|안뚫|꽉", "코막힘|비폐색|비염|비중격"], { lat: 1, q: ["obstruction"] }],
-    ["rhinorrhea", "nose", "막힘 · 콧물", "콧물이 나요", "Rhinorrhea", ["콧물|코물|비루|누런코|비염|축농증|부비동", "$코+흘러|흘리|줄줄|질질|주르륵|뚝뚝|나와|나오|나옴|훌쩍"], { lat: 1, q: ["rhinorrhea"] }],
-    ["pnd", "nose,throat", "막힘 · 콧물", "콧물이 목 뒤로 넘어가요", "Postnasal drip", ["후비루", "$코|콧물|가래+목뒤|목으로|뒤로|넘어가|넘어와|넘어감|삼켜|내려가", "목뒤+넘어|걸려|끈적", "축농증|부비동염"], {}],
-    ["sneezing", "nose", "막힘 · 콧물", "재채기가 자주 나요", "Sneezing", ["재채기|재체기|제채기|에취|엣취|비염|알레르기"], {}],
-    ["nasal_itch", "nose", "막힘 · 콧물", "코가 가려워요 · 간질간질해요", "Nasal itching", ["$코+$가려움", "비염|알레르기"], {}],
+    ["nasal_obstruction", "nose", "막힘 · 콧물", "코가 막혀요", "Nasal obstruction", ["$코+$막힘|숨쉬기|숨을못|숨이안|맹맹|안뚫|꽉", "코막힘|비폐색|비염|비중격", "숨쉬는게|숨쉬기|숨쉴때+불편|답답", "마스크+답답|숨막|숨이", "호흡+막힘|막혀|막히"], { lat: 1, q: ["obstruction", "allergyHx", "course"] }],
+    ["rhinorrhea", "nose", "막힘 · 콧물", "콧물이 나요", "Rhinorrhea", ["콧물|코물|비루|누런코|비염|축농증|부비동", "$코+흘러|흘리|줄줄|질질|주르륵|뚝뚝|나와|나오|나옴|훌쩍"], { lat: 1, q: ["rhinorrhea", "allergyHx"] }],
+    ["pnd", "nose,throat", "막힘 · 콧물", "콧물이 목 뒤로 넘어가요", "Postnasal drip", ["후비루", "$코|콧물|가래+목뒤|목으로|뒤로|넘어가|넘어와|넘어감|삼켜|내려가", "목뒤+넘어|걸려|끈적", "축농증|부비동염", "코하고목사이|코와목사이|코랑목사이|코목사이", "위에서|위쪽에서|코뒤|목뒤+떨어지는느낌|내려오는느낌|넘어오는느낌|흘러내리"], {}],
+    ["sneezing", "nose", "막힘 · 콧물", "재채기가 자주 나요", "Sneezing", ["재채기|재체기|제채기|에취|엣취|비염|알레르기"], { q: ["allergyHx"] }],
+    ["nasal_itch", "nose", "막힘 · 콧물", "코가 가려워요 · 간질간질해요", "Nasal itching", ["$코+$가려움", "비염|알레르기"], { q: ["allergyHx"] }],
     ["eye_itch", "nose", "막힘 · 콧물", "눈이 가렵고 눈물이 나요", "Ocular itching / tearing (allergic eye sx)", ["눈+$가려움|눈물|충혈|빨개|비비"], {}],
     ["blow_unrelieved", "nose", "막힘 · 콧물", "코를 풀어도 시원하지 않아요 · 안 나와요", "Unrelieved nasal blowing / retained secretion", ["$코+풀어도|풀어|풀면+안나|시원|그대로|안뚫", "코풀"], {}],
     ["sniffing", "nose,child", "막힘 · 콧물", "코를 자꾸 훌쩍 · 킁킁거려요", "Habitual sniffing / snorting", ["훌쩍|킁킁|킁거|들이마시|코먹|코를먹"], {}],
@@ -140,15 +157,15 @@
     ["nasal_voice", "nose,voice", "코피 · 냄새", "코맹맹이 소리가 나요", "Hyponasal speech", ["코맹맹|코멩멩|코막힌소리|코먹은소리|비음|콧소리"], {}],
 
     ["facial_pain", "nose,face", "얼굴 · 머리", "얼굴 (광대 · 이마 · 눈 사이)이 아프거나 묵직해요", "Facial pain/pressure", ["광대|이마|미간|눈사이|눈밑|눈썹|볼|뺨|얼굴+$아픔|묵직|무거|뻐근|눌리|압박|욱씬", "고개+숙이|숙일+$아픔|쏠리|묵직", "축농증|부비동염"], { lat: 1 }],
-    ["headache", "nose,general,dizzy", "얼굴 · 머리", "머리가 아파요 · 무거워요", "Headache", ["두통|편두통", "머리|뒷골|관자놀이|정수리+$아픔|무거|무겁|깨질|띵|지끈|조이"], {}],
+    ["headache", "nose,general,dizzy", "얼굴 · 머리", "머리가 아파요 · 무거워요", "Headache", ["두통|편두통", "머리|머릿속|뒷골|관자놀이|정수리+$아픔|무거|무겁|깨질|띵|지끈|조이"], { q: ["headacheChar"] }],
     ["periorbital", "nose,face", "얼굴 · 머리", "눈 주위가 붓거나 물체가 겹쳐 보여요", "Periorbital swelling / diplopia", ["눈주위|눈두덩|눈꺼풀|눈가+$부음", "겹쳐보|두개로보|복시|시력+떨어|흐려"], { lat: 1, flag: "Periorbital swelling/visual change — r/o orbital complication of sinusitis" }],
     ["epiphora", "nose,face", "얼굴 · 머리", "눈물이 계속 흘러요", "Epiphora", ["눈물+계속|자꾸|흘러|줄줄|고여"], { lat: 1 }],
     ["upper_tooth_pain", "nose,mouth", "얼굴 · 머리", "윗니 · 잇몸까지 아파요", "Maxillary dental pain (r/o odontogenic/maxillary sinusitis)", ["윗니|윗잇몸|어금니|치아|이빨|이가+$아픔|욱신|시려|시큰|흔들"], { lat: 1 }],
 
-    ["nasal_dry", "nose", "코 안 · 겉모습", "코 안이 건조하고 따가워요 · 헐었어요", "Nasal dryness / mucosal soreness", ["$코+건조|마르|말라|바짝|따가|따갑|헐었|헐어|쓰라|화끈|당겨|당기"], {}],
+    ["nasal_dry", "nose", "코 안 · 겉모습", "코 안이 건조하고 따가워요 · 헐었어요", "Nasal dryness / mucosal soreness", ["$코+건조|마르|말라|바짝|따가|따갑|헐었|헐어|쓰라|화끈|당겨|당기", "$코+열기|뜨거운바람|뜨겁|뜨거워"], {}],
     ["nasal_crust", "nose", "코 안 · 겉모습", "코딱지가 많이 생겨요 · 코 안에 딱지가 앉아요", "Nasal crusting", ["코딱지|코딱쥐|코딱찌", "$코+딱지|가피"], {}],
     ["nasal_vestibulitis", "nose", "코 안 · 겉모습", "코 안 · 콧구멍 입구에 뾰루지가 나고 아파요", "Nasal vestibulitis / furuncle", ["$코+뾰루지|종기|여드름|곪|고름", "코안|콧속|코속|콧구멍|코끝|콧볼|콧망울+$아픔|$부음|$혹"], { lat: 1 }],
-    ["nasal_mass", "nose", "코 안 · 겉모습", "코 안에 혹 (물혹)이 있어요 · 뭐가 만져져요", "Intranasal mass (r/o nasal polyp)", ["$코+$혹|용종|폴립|살이|만져", "코안|콧속+뭐가"], { lat: 1 }],
+    ["nasal_mass", "nose", "코 안 · 겉모습", "코 안에 혹 (물혹)이 있어요 · 뭐가 만져져요", "Intranasal mass (r/o nasal polyp)", ["$코+$혹|용종|폴립|살이|만져", "코안|콧속+뭐가", "$코+뭐가+끼|껴|있는것|있는거|생긴"], { lat: 1 }],
     ["nasal_trauma", "nose", "코 안 · 겉모습", "코를 다쳤어요 (부딪힘 · 맞음)", "Nasal trauma (r/o nasal bone fracture)", ["$코+다쳤|다쳐|다친|부딪|맞았|맞고|맞아|맞어|부러|골절|깨졌|넘어져|찧"], {}],
     ["nasal_deformity", "nose", "코 안 · 겉모습", "코가 휘었어요 · 모양이 변했어요", "External nasal deformity", ["$코+휘었|휘어|휜|삐뚤|비뚤|모양|내려앉|주저앉|꺼졌", "비중격|만곡"], {}],
     ["nasal_fb", "nose,child", "코 안 · 겉모습", "코에 뭐가 들어갔어요", "Nasal foreign body", ["$코+들어갔|들어간|들어가|넣었|넣은|이물|구슬|콩|휴지|장난감|박혔"], { lat: 1 }],
@@ -156,13 +173,13 @@
     ["nasal_ext_pain", "nose", "코 안 · 겉모습", "코 겉 (콧등 · 코끝)이 아프거나 빨개요", "External nasal pain / erythema", ["콧등|코끝|코겉|콧대|코뼈+$아픔|빨개|빨갛|$부음", "$코+$아픔"], {}],
 
     /* ───────── 목 안 ───────── */
-    ["sore_throat", "throat", "아픔", "목이 아파요 · 따가워요", "Sore throat", ["인후통|목감기|목몸살|인후염|인두염|후두염", "목|목구멍|목안|목속+$아픔|따가|따갑|따끔|칼칼|쓰라|쓰려|매워|맵|부었|부어|헐었|찢어지|갈라지는|타는", "칼칼"], { lat: 1, q: ["timing"] }],
+    ["sore_throat", "throat", "아픔", "목이 아파요 · 따가워요", "Sore throat", ["인후통|목감기|목몸살|인후염|인두염|후두염", "목|목구멍|목안|목속+$아픔|따가|따갑|따끔|칼칼|쓰라|쓰려|매워|맵|부었|부어|헐었|찢어지|갈라지는|타는|부은|붓는", "칼칼"], { lat: 1, q: ["timing", "throatChar"] }],
     ["odynophagia", "throat", "아픔", "침 · 음식을 삼킬 때 아파요", "Odynophagia", ["삼키|삼킬|넘기|넘길|침삼|먹을때|마실때+$아픔|따가|따갑|따끔|힘들", "연하통"], { lat: 1 }],
-    ["throat_scratchy", "throat", "아픔", "목이 칼칼하고 간질간질해요", "Scratchy throat / throat tickle", ["목|목구멍|목안+$가려움|칼칼|깔깔|까끌|까칠|껄끄|텁텁|매캐"], {}],
+    ["throat_scratchy", "throat", "아픔", "목이 칼칼하고 간질간질해요", "Scratchy throat / throat tickle", ["목|목구멍|목안+$가려움|칼칼|깔깔|까끌|까칠|껄끄|텁텁|매캐|긁힌|긁혀|긁는|모래"], { q: ["throatChar"] }],
     ["throat_dry", "throat", "아픔", "목이 건조해요 · 바짝 말라요", "Throat dryness", ["목|목구멍|목안+건조|마르|말라|바짝|마른|타는|갈라"], {}],
     ["throat_burn", "throat", "아픔", "목이 화끈거려요 · 신물이 올라와요 · 속이 쓰려요", "Throat burning / acid regurgitation / heartburn (r/o LPR, GERD)", ["신물|쓴물|위산|역류|속쓰|속이쓰|가슴쓰|명치|트림|생목", "목+화끈|타는|뜨거|매운|시큼"], {}],
 
-    ["globus", "throat", "걸린 느낌 · 가래", "목에 뭐가 걸린 느낌이에요", "Globus sensation", ["이물감|매핵기", "목|목구멍|목안|목젖+걸린|걸려|걸리|붙어|붙은|낀|끼인|끼어|덩어리|뭐가있|뭔가있|달라붙|막힌|막혀|혹이있는|알약|머리카락|솜|응어리"], {}],
+    ["globus", "throat", "걸린 느낌 · 가래", "목에 뭐가 걸린 느낌이에요", "Globus sensation", ["이물감|매핵기", "목|목구멍|목안|목젖+걸린|걸려|걸리|붙어|붙은|낀|끼인|끼어|덩어리|뭐가있|뭔가있|달라붙|막힌|막혀|혹이있는|알약|머리카락|솜|응어리|껴|끼얹"], { q: ["course"] }],
     ["throat_fb", "throat", "걸린 느낌 · 가래", "생선 가시 · 음식이 목에 걸렸어요", "Pharyngeal foreign body suspected (e.g., fish bone)", ["가시|생선|뼈|뼛조각|닭뼈|알약+걸렸|걸린|걸려|박혔|박힌|삼켰|삼킨|넘어갔", "가시"], { lat: 1 }],
     ["throat_phlegm", "throat,cough", "걸린 느낌 · 가래", "목에 가래가 낀 느낌이에요 (잘 안 뱉어져요)", "Sensation of mucus in the throat / throat phlegm", ["가래+낀|끼|걸|붙|안뱉|안나|못뱉|달라붙|그렁|끈적|있는느낌|차|찬", "목+끈적|그렁"], {}],
     ["throat_clearing", "throat,child", "걸린 느낌 · 가래", "자꾸 헛기침을 해요 · 목을 가다듬어요 (큼큼 · 켁켁)", "Frequent throat clearing", ["헛기침|큼큼|흠흠|음음|켁켁|캑캑|컥컥|크흠|가다듬|목청"], {}],
@@ -180,18 +197,18 @@
     ["uvula", "throat", "편도 · 목젖", "목젖이 부었어요 · 길어진 느낌이에요", "Uvular swelling/elongation", ["목젖+$부음|길어|늘어|닿|내려|빨개|$아픔"], {}],
     ["trismus", "throat,face", "편도 · 목젖", "입이 잘 안 벌어져요", "Trismus", ["입+안벌|못벌|벌리기|벌어지지|벌려지지|안열|다물", "개구장애|개구"], { flag: "Trismus — with sore throat r/o peritonsillar abscess; otherwise TMJ/masticator space" }],
     ["muffled_voice", "throat,voice", "편도 · 목젖", "입에 뭘 문 것처럼 답답한 소리가 나요", "Muffled (\"hot potato\") voice", ["입에+문것|물고|머금", "뜨거운감자|목소리+답답|먹먹|막힌"], { flag: "Muffled voice — r/o peritonsillar abscess, supraglottitis" }],
-    ["hemoptysis", "throat,cough,mouth", "편도 · 목젖", "가래 · 침에 피가 섞여 나와요", "Blood-tinged sputum/saliva", ["가래|침|기침|뱉+$피|빨간|붉은", "객혈|각혈|피가래|피를토|피토"], { flag: "Blood in sputum/saliva — examine upper aerodigestive tract; consider chest evaluation" }],
+    ["hemoptysis", "throat,cough,mouth", "편도 · 목젖", "가래 · 침에 피가 섞여 나와요", "Blood-tinged sputum/saliva", ["가래|침|기침|뱉+$피|빨간|붉은", "객혈|각혈|피가래|피를토|피토", "$피+올라와|올라오"], { flag: "Blood in sputum/saliva — examine upper aerodigestive tract; consider chest evaluation" }],
     ["throat_odor", "throat,mouth", "편도 · 목젖", "목 안에서 냄새가 올라와요", "Foul odor from the throat", ["목|목구멍|목안+$냄새"], {}],
 
     /* ───────── 목소리 ───────── */
-    ["hoarseness", "voice", "목소리 변화", "목소리가 쉬었어요", "Hoarseness", ["쉰목|쉬었|쉬어|쉰소리|허스키|걸걸|탁한|탁해|거친|거칠|쇳소리|쇠소리|애성|목이쉬|목쉰|목쉼|목이잠|목잠|잠겨|잠긴|잠기", "성대결절|성대폴립|성대낭종|후두염"], { q: ["timing"] }],
+    ["hoarseness", "voice", "목소리 변화", "목소리가 쉬었어요", "Hoarseness", ["쉰목|쉬었|쉬어|쉰소리|허스키|걸걸|탁한|탁해|거친|거칠|쇳소리|쇠소리|애성|목이쉬|목쉰|목쉼|목이잠|목잠|잠겨|잠긴|잠기", "성대결절|성대폴립|성대낭종|후두염", "목소리|목이+쉰다|쉬고|쉬기|쉬네|자주쉬|잘쉬|금방쉬|쉰거|쉰것"], { q: ["timing", "voiceCourse"] }],
     ["aphonia", "voice", "목소리 변화", "목소리가 안 나와요", "Aphonia", ["목소리|소리|말+안나|못내|안나와|안나오|나오지않", "실성증"], {}],
     ["voice_break", "voice", "목소리 변화", "목소리가 갈라져요 · 끊겨요 · 삑사리 (음이탈)가 나요", "Voice breaks / pitch breaks", ["갈라져|갈라지|갈라짐|끊겨|끊기|끊어지|삑사리|삑|음이탈|뒤집어|뒤집히"], {}],
-    ["high_pitch_loss", "voice", "목소리 변화", "높은 음이 안 올라가요 · 노래가 안 돼요", "Loss of upper pitch range / singing difficulty", ["고음|높은음|높은소리|노래+안올|못올|안돼|안나|힘들|불안", "음역"], {}],
+    ["high_pitch_loss", "voice", "목소리 변화", "높은 음이 안 올라가요 · 노래가 안 돼요", "Loss of upper pitch range / singing difficulty", ["고음|높은음|높은소리|노래+안올|못올|안돼|안나|힘들|불안|불편", "음역"], {}],
     ["vocal_fatigue", "voice", "목소리 변화", "조금만 말해도 목이 피곤하고 잠겨요", "Vocal fatigue", ["말|말하|이야기|통화|수업|강의|노래+조금만|오래|많이|하면|후에+피곤|피로|지쳐|잠겨|쉬어|힘들|아프|아파", "음성피로"], {}],
     ["vocal_tremor", "voice", "목소리 변화", "목소리가 떨려요", "Vocal tremor", ["목소리|소리|말+떨려|떨리|떨림|흔들"], {}],
     ["breathy_voice", "voice", "목소리 변화", "목소리에 힘이 없고 바람 새는 소리가 나요", "Breathy / weak voice (r/o glottic insufficiency)", ["바람+새는|새|빠지는", "목소리|소리+힘이없|약해|작아|가늘|기어들"], { flag: "Breathy voice — r/o vocal fold paralysis/glottic insufficiency" }],
-    ["pitch_change", "voice", "목소리 변화", "목소리가 낮아졌어요 · 굵어졌어요 · 달라졌어요", "Voice pitch/quality change", ["목소리|음성+낮아|굵어|두꺼|가늘어|높아|변했|변해|달라|바뀌|이상"], {}],
+    ["pitch_change", "voice", "목소리 변화", "목소리가 낮아졌어요 · 굵어졌어요 · 달라졌어요", "Voice pitch/quality change", ["목소리|음성+낮아|굵어|두꺼|가늘어|높아|변했|변해|달라|바뀌|이상|안좋|나빠"], {}],
     ["odynophonia", "voice", "목소리 변화", "말할 때 목이 아파요", "Odynophonia (pain on phonation)", ["말할때|말하면|소리낼때|소리내면|노래하면|노래할때+$아픔"], {}],
     ["morning_hoarse", "voice", "목소리 변화", "아침에 일어나면 목이 잠겨 있어요", "Morning hoarseness", ["아침|자고일어나|기상+잠겨|잠기|잠긴|쉬어|쉰|안나"], {}],
     ["dysarthria", "voice,face,dizzy", "발음", "발음이 어눌해졌어요 · 혀가 꼬여요", "Dysarthria", ["발음+어눌|이상|새|꼬여|안돼|부정확|뭉개", "말이+어눌|꼬여|새", "혀가+꼬여|꼬이|굳|말려|둔해"], { flag: "New dysarthria — r/o central (neurologic) cause" }],
@@ -232,8 +249,8 @@
     ["cheek_bite", "mouth", "침 · 맛 · 냄새", "볼 안쪽 · 혀를 자꾸 깨물어요", "Recurrent cheek/tongue biting", ["볼|볼살|혀|입술+깨물|씹혀|씹어|씹히"], {}],
 
     /* ───────── 어지럼 ───────── */
-    ["vertigo", "dizzy", "어지럼", "빙빙 돌아요 (주변이나 내가 도는 느낌)", "Vertigo (rotatory)", ["빙빙|빙글|뱅뱅|뱅글|핑핑|돌아|도는|돈다|돌고|회전|현훈|천장이|천정이|세상이돌|방이돌", "어지럼|어지러|어지럽|어질|현기증|어찔|아찔|메니에르|전정신경"], { q: ["vertigoDur", "vertigoTrig"] }],
-    ["positional_vertigo", "dizzy", "어지럼", "눕거나 일어날 때, 고개 돌릴 때 어지러워요", "Positional vertigo (r/o BPPV)", ["누울때|누우면|눕|돌아누|일어날때|일어나면|고개+돌리|숙이|젖히|들면+어지|빙|핑|돌", "이석|이석증|머리감|머리를감"], { q: ["vertigoDur"] }],
+    ["vertigo", "dizzy", "어지럼", "빙빙 돌아요 (주변이나 내가 도는 느낌)", "Vertigo (rotatory)", ["빙빙|빙글|뱅뱅|뱅글|핑핑|돌아|도는|돈다|돌고|회전|현훈|천장이|천정이|세상이돌|방이돌", "어지럼|어지러|어지럽|어질|현기증|어찔|아찔|메니에르|전정신경"], { q: ["vertigoDur", "vertigoTrig", "vertigoFreq", "hearingCheck"] }],
+    ["positional_vertigo", "dizzy", "어지럼", "눕거나 일어날 때, 고개 돌릴 때 어지러워요", "Positional vertigo (r/o BPPV)", ["누울때|누우면|눕|돌아누|일어날때|일어나면|고개+돌리|숙이|젖히|들면|흔들+어지|빙|핑|돌", "이석|이석증|머리감|머리를감"], { q: ["vertigoDur", "vertigoFreq"] }],
     ["presyncope", "dizzy", "어지럼", "일어설 때 핑 돌아요 · 눈앞이 캄캄해져요", "Orthostatic dizziness / presyncope", ["핑|핑도|핑돌|캄캄|깜깜|새까맣|하얘|아득|아찔|쓰러질것|기절할것|정신이아득|눈앞|기립"], {}],
     ["lightheaded", "dizzy", "어지럼", "붕 뜬 느낌이에요 · 멍하고 어질어질해요", "Lightheadedness / floating sensation", ["붕뜬|붕떠|떠있|둥둥|구름|멍하|멍해|멍한|어질어질|몽롱|띵|머리가맑지|안개"], {}],
     ["disequilibrium", "dizzy", "어지럼", "걸을 때 휘청거려요 · 중심을 못 잡겠어요", "Disequilibrium / gait unsteadiness", ["휘청|비틀|중심|균형|술취한|쓰러질|넘어질|넘어지|갈지자|흔들흔들|후들|똑바로못"], {}],
@@ -266,7 +283,7 @@
     ["neck_fistula", "neck", "혹 · 붓기", "목에 작은 구멍이 있고 진물이 나와요", "Neck sinus/fistula with discharge (r/o branchial cleft anomaly, thyroglossal duct remnant)", ["목+구멍|진물|고름|누공|새열|갑상설관"], { lat: 1 }],
     ["neck_tender", "neck", "아픔 · 뻣뻣함", "목 겉 (앞 · 옆)을 누르면 아파요", "Neck tenderness", ["목옆|목앞|목겉|목바깥|목줄기|울대+$아픔|누르면", "목+누르면|만지면+$아픔"], { lat: 1 }],
     ["neck_stiff", "neck", "아픔 · 뻣뻣함", "목이 뻣뻣해요 · 잘 안 돌아가요", "Neck stiffness / limited range of motion", ["목+뻣뻣|뻐근|안돌아|못돌|돌리기|굳|담|결려|젖히기"], { flag: "Neck stiffness with fever/sore throat — r/o deep neck infection" }],
-    ["post_neck_pain", "neck", "아픔 · 뻣뻣함", "뒷목 · 어깨가 뻐근하고 아파요", "Posterior neck / shoulder pain", ["뒷목|뒷덜미|목덜미|어깨|승모+$아픔|뭉|결려|땡겨|당겨"], {}],
+    ["post_neck_pain", "neck", "아픔 · 뻣뻣함", "뒷목 · 어깨가 뻐근하고 아파요", "Posterior neck / shoulder pain", ["뒷목|뒷덜미|목덜미|어깨|승모+$아픔|뭉|결려|땡겨|당겨", "고개가+$아픔|뻐근|결려"], {}],
 
     /* ───────── 코골이 · 잠 ───────── */
     ["snoring", "sleep,child", "잘 때", "코를 골아요", "Snoring", ["코골|코를골|코고는|코곤|드르렁|코를심하게", "$코+골고|골아|골며|골면|곤다|골더|골구|골기|고는|곤대|골았"], { q: ["snore"] }],
@@ -283,10 +300,10 @@
 
     /* ───────── 전신 ───────── */
     ["fever", "general,child", "열 · 몸살", "열이 나요", "Fever", ["열이|열나|열남|고열|미열|발열|열감|열도|체온|해열제|뜨끈|불덩이|37도|38도|39도|40도"], { q: ["fever"] }],
-    ["chills", "general", "열 · 몸살", "으슬으슬 추워요 (오한)", "Chills", ["오한|으슬|오슬|한기|춥고|추워|덜덜|오들"], {}],
+    ["chills", "general", "열 · 몸살", "으슬으슬 추워요 (오한)", "Chills", ["오한|으슬|오슬|한기|춥고|추워|덜덜|오들|추운느낌|추위를|추위가"], {}],
     ["myalgia", "general", "열 · 몸살", "온몸이 쑤셔요 (몸살)", "Myalgia / body aches", ["몸살|근육통|삭신|온몸|전신|마디마디|뼈마디+$아픔|두들겨", "몸살|근육통|삭신"], {}],
     ["fatigue", "general", "열 · 몸살", "기운이 없어요 · 피곤해요", "Fatigue / malaise", ["기운|기력|힘이없|피곤|피로|나른|축처|무기력|처져|늘어져|권태"], {}],
-    ["uri", "general", "열 · 몸살", "감기에 걸린 것 같아요", "URI symptoms (patient-reported \"cold\")", ["감기|코감기|목감기|감기기운|감기몸살"], {}],
+    ["uri", "general", "열 · 몸살", "감기에 걸린 것 같아요", "URI symptoms (patient-reported \"cold\")", ["감기|코감기|목감기|감기기운|감기몸살"], { q: ["fever"] }],
     ["flu_covid", "general,visit", "열 · 몸살", "독감 · 코로나 같아요 · 주변에 환자가 있어요", "Suspected influenza/COVID-19 or sick contact", ["독감|코로나|인플루엔자|확진|양성|키트|옮은|옮았|접촉|신속항원"], {}],
     ["anorexia", "general,child", "그 밖에", "입맛이 없어요 · 잘 못 먹어요", "Poor appetite / reduced oral intake", ["입맛|식욕|밥맛|못먹|안먹|먹기싫"], {}],
     ["weight_loss", "general", "그 밖에", "이유 없이 살이 빠졌어요", "Unintentional weight loss", ["살이빠|살빠|체중+빠|줄|감소|감량", "몸무게+빠|줄|감소"], { flag: "Unintentional weight loss — with dysphagia/hoarseness/neck mass r/o malignancy" }],
