@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aichart — 문진 앱 검토</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --line:#e3e6ea; --text:#1c2430; --sub:#6b7684;
+          --accent:#2563eb; --grid:#e7e7e7; --axis:#c2c2c2;
+          --pass:#0aac23; --partial:#fbb315; --fail:#dc3c3d; --skip:#b8bec6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { padding:14px 20px; background:var(--card); border-bottom:1px solid var(--line);
+           display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:17px; margin:0; }
+  header a { color:var(--accent); text-decoration:none; font-size:14px; }
+  main { max-width:1100px; padding:16px 20px 40px; display:flex; flex-direction:column; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .desc { color:var(--sub); font-size:12.5px; margin-bottom:10px; line-height:1.5; }
+  button { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--card);
+           border-radius:7px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.on { background:#eef3ff; border-color:var(--accent); color:var(--accent); }
+
+  /* 핵심 숫자 */
+  .tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .tile .k { color:var(--sub); font-size:12.5px; }
+  .tile .v { font-size:30px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .tile .s { color:var(--sub); font-size:12px; margin-top:2px; }
+  .seg { display:flex; gap:2px; height:10px; margin-top:10px; }
+  .seg i { display:block; height:100%; }
+  .seg i:first-child { border-radius:4px 0 0 4px; } .seg i:last-child { border-radius:0 4px 4px 0; }
+  .seg i:only-child { border-radius:4px; }
+
+  /* 범례 · 판정 배지 (색 + 기호 + 글자) */
+  .legend { display:flex; gap:14px; font-size:12.5px; color:var(--text); flex-wrap:wrap; }
+  .legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px;
+    margin-right:5px; vertical-align:-1px; background:var(--c); }
+  .badge { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600;
+           padding:2px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+  .badge::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--c); }
+
+  /* 날짜별 추이 */
+  .chart { position:relative; }
+  .plot { display:flex; align-items:flex-end; gap:2px; height:170px; border-bottom:1px solid var(--axis);
+          background:linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 25%; }
+  .col { flex:1; min-width:6px; max-width:38px; height:160px; display:flex; flex-direction:column-reverse;
+         gap:2px; cursor:default; position:relative; }
+  .col:hover { background:rgba(37,99,235,.06); }
+  .col i { display:block; width:100%; }
+  .col i:last-child { border-radius:4px 4px 0 0; }
+  .xlab { display:flex; gap:2px; font-size:10.5px; color:var(--sub); margin-top:4px; }
+  .xlab span { flex:1; min-width:6px; max-width:38px; text-align:center; overflow:hidden; white-space:nowrap; }
+  .tip { position:absolute; pointer-events:none; background:#1c2430; color:#fff; font-size:12px;
+         padding:7px 9px; border-radius:7px; line-height:1.5; white-space:nowrap; display:none; z-index:5; }
+
+  /* 보강 목록 */
+  .gaps { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .gaps .card ol { margin:0; padding-left:20px; font-size:13.5px; line-height:1.7; }
+  .gaps .card .n { color:var(--sub); font-size:12px; margin-left:4px; }
+  .empty { color:var(--sub); font-size:13px; }
+
+  /* 진료별 표 */
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--sub); font-weight:600; font-size:12px; }
+  tr.row { cursor:pointer; } tr.row:hover td { background:#fafbfc; }
+  td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.detail td { background:#fafbfc; padding:12px 14px; }
+  .cmp { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .cmp pre { white-space:pre-wrap; margin:4px 0 0; font:13px/1.55 ui-monospace,Consolas,monospace;
+             background:#fff; border:1px solid var(--line); border-radius:7px; padding:8px 10px; }
+  .cmp h4, .more h4 { margin:0; font-size:12px; color:var(--sub); }
+  .more { margin-top:10px; font-size:13px; line-height:1.6; }
+  .run { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; color:var(--sub); }
+  @media (max-width:800px) { .tiles { grid-template-columns:1fr 1fr; } .gaps, .cmp { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>문진 앱 자동 검토</h1>
+  <a href="/">← 진료 화면으로</a>
+</header>
+<main>
+  <div class="tiles">
+    <div class="tile"><div class="k">통과율</div><div class="v" id="t-pass">-</div><div class="s">통과 ÷ 판정된 진료</div></div>
+    <div class="tile"><div class="k">통과 + 부분 통과</div><div class="v" id="t-pp">-</div><div class="s">주호소는 맞게 잡은 비율</div></div>
+    <div class="tile"><div class="k">검토한 진료</div><div class="v" id="t-total">-</div>
+      <div class="seg" id="t-seg"></div><div class="s" id="t-counts"></div></div>
+    <div class="tile"><div class="k">아직 검토 안 한 확정 진료</div><div class="v" id="t-pending">-</div>
+      <div class="run" style="margin-top:6px"><button class="primary" id="run-btn">남은 것 전부 검토</button><span id="run-msg"></span></div></div>
+  </div>
+
+  <section class="card">
+    <h2>날짜별 판정</h2>
+    <div class="desc">진료일별 검토 결과입니다. 막대에 마우스를 올리면 건수가 나옵니다. 문진 앱을 보강한 뒤 초록이 늘어나는지 보시면 됩니다.</div>
+    <div class="legend" style="margin-bottom:8px">
+      <span style="--c:var(--pass)">통과</span><span style="--c:var(--partial)">부분</span><span style="--c:var(--fail)">실패</span>
+    </div>
+    <div class="chart" id="chart"><div class="plot" id="plot"></div><div class="xlab" id="xlab"></div><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section>
+    <h2 style="font-size:15px; margin:0 0 4px">문진 앱 보강 후보</h2>
+    <div class="desc">자주 나온 순서입니다. 문진 앱에 반영하면 통과율이 올라갑니다.</div>
+    <div class="gaps">
+      <div class="card"><h2>앱에 없는 환자 표현</h2><div class="desc">가상 환자가 고를 항목을 못 찾음 → 새 증상 후보</div><ol id="g-notin"></ol></div>
+      <div class="card"><h2>검색으로 안 찾아진 증상</h2><div class="desc">환자가 쓴 말로는 후보에 안 뜸 → 검색어 보강 후보</div><ol id="g-search"></ol></div>
+      <div class="card"><h2>앱 요약에서 자주 빠진 내용</h2><div class="desc">차트 S 에는 있는데 앱 요약에 없던 것</div><ol id="g-missed"></ol></div>
+      <div class="card"><h2>의사가 물었는데 앱에 없는 질문</h2><div class="desc">추가 질문 후보</div><ol id="g-dq"></ol></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>진료별 결과</h2>
+    <div class="desc">줄을 누르면 확정 차트 S 와 문진 앱 요약을 나란히 볼 수 있습니다.
+      판정: <b>통과</b> 주호소 · 좌우 · 기간 일치 / <b>부분</b> 주호소는 맞지만 일부 증상 누락 또는 검색으로 안 뜸 /
+      <b>실패</b> 증상이 앱에 없거나 주호소를 놓침 / <b>제외</b> 대본에서 호소를 알 수 없음(앱 문제 아님) / <b>오류</b> 다시 검토 예정</div>
+    <div class="filters" id="filters"></div>
+    <table>
+      <thead><tr><th>진료일</th><th>세션</th><th>판정</th><th>환자가 쓴 말 (가상)</th><th>사유</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const V = {
+  pass: {ko:"통과", c:"var(--pass)"}, partial: {ko:"부분", c:"var(--partial)"},
+  fail: {ko:"실패", c:"var(--fail)"}, skip: {ko:"제외", c:"var(--skip)"}, error: {ko:"오류", c:"var(--skip)"},
+};
+let ROWS = [], FILTER = "all", OPEN = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = x => x == null ? "-" : Math.round(x * 100) + "%";
+const badge = v => `<span class="badge" style="--c:${V[v].c}">${V[v].ko}</span>`;
+
+async function load() {
+  const [sum, list] = await Promise.all([
+    fetch("/api/intake-review/summary").then(r => r.json()),
+    fetch("/api/intake-review/list").then(r => r.json()),
+  ]);
+  ROWS = list.rows;
+  const c = sum.counts;
+  $("t-pass").textContent = pct(sum.pass_rate);
+  $("t-pp").textContent = pct(sum.pass_or_partial_rate);
+  $("t-total").textContent = sum.total;
+  $("t-counts").textContent = `통과 ${c.pass} · 부분 ${c.partial} · 실패 ${c.fail} · 제외 ${c.skip} · 오류 ${c.error}`;
+  $("t-seg").innerHTML = ["pass","partial","fail"].filter(k => c[k])
+    .map(k => `<i style="flex:${c[k]}; background:${V[k].c}" title="${V[k].ko} ${c[k]}건"></i>`).join("");
+  $("t-pending").textContent = list.pending;
+  $("run-msg").textContent = list.queued ? `검토 중 ${list.queued}건 남음 (진료당 약 1분)` : "";
+  if (list.queued) setTimeout(load, 20000);
+
+  const li = (arr, fmt = x => x) => arr.length
+    ? arr.map(([k, n]) => `<li>${esc(fmt(k))}<span class="n">${n}건</span></li>`).join("")
+    : `<li class="empty" style="list-style:none; margin-left:-20px">아직 없음</li>`;
+  $("g-notin").innerHTML = li(sum.top_not_in_app);
+  $("g-search").innerHTML = li(sum.top_search_missed);
+  $("g-missed").innerHTML = li(sum.top_missed_in_summary);
+  $("g-dq").innerHTML = li(sum.top_doctor_questions_missing);
+  drawChart();
+  drawTable();
+}
+
+function drawChart() {
+  const by = {};
+  for (const r of ROWS) {
+    if (!["pass","partial","fail"].includes(r.verdict)) continue;
+    (by[r.date] ??= {pass:0, partial:0, fail:0})[r.verdict]++;
+  }
+  const days = Object.keys(by).sort();
+  if (!days.length) { $("plot").innerHTML = `<div class="empty" style="margin:auto">아직 판정된 진료가 없습니다</div>`; return; }
+  const max = Math.max(...days.map(d => by[d].pass + by[d].partial + by[d].fail));
+  $("plot").innerHTML = days.map(d => {
+    const b = by[d];
+    const segs = ["pass","partial","fail"].filter(k => b[k])
+      .map(k => `<i style="height:${Math.max(2, Math.round(b[k] / max * 160) - 2)}px; background:${V[k].c}"></i>`).join("");
+    return `<div class="col" data-d="${d}">${segs}</div>`;
+  }).join("");
+  const step = Math.ceil(days.length / 12);
+  $("xlab").innerHTML = days.map((d, i) => `<span>${i % step === 0 ? d.slice(5) : ""}</span>`).join("");
+  const tip = $("tip");
+  $("plot").querySelectorAll(".col").forEach(el => {
+    el.onmousemove = e => {
+      const d = el.dataset.d, b = by[d], n = b.pass + b.partial + b.fail;
+      tip.innerHTML = `<b>${d}</b> · ${n}건<br>통과 ${b.pass} · 부분 ${b.partial} · 실패 ${b.fail}<br>통과율 ${Math.round(b.pass / n * 100)}%`;
+      const box = $("chart").getBoundingClientRect();
+      tip.style.display = "block";
+      tip.style.left = Math.min(e.clientX - box.left + 12, box.width - tip.offsetWidth) + "px";
+      tip.style.top = (e.clientY - box.top - tip.offsetHeight - 8) + "px";
+    };
+    el.onmouseleave = () => tip.style.display = "none";
+  });
+}
+
+function drawTable() {
+  const counts = {all: ROWS.length};
+  ROWS.forEach(r => counts[r.verdict] = (counts[r.verdict] || 0) + 1);
+  $("filters").innerHTML = [["all","전체"], ...Object.entries(V).map(([k, v]) => [k, v.ko])]
+    .filter(([k]) => counts[k])
+    .map(([k, ko]) => `<button data-f="${k}" class="${FILTER === k ? "on" : ""}">${ko} ${counts[k]}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.onclick = () => { FILTER = b.dataset.f; drawTable(); });
+
+  const rows = ROWS.filter(r => FILTER === "all" || r.verdict === FILTER);
+  $("rows").innerHTML = rows.map(r => {
+    const main = `<tr class="row" data-id="${r.session_id}">
+      <td class="num">${esc(r.date)}</td><td class="num">${r.session_id}</td><td>${badge(r.verdict)}</td>
+      <td>${esc(r.typed) || '<span class="empty">-</span>'}</td><td>${esc((r.reasons || []).join(" / ")) || '<span class="empty">-</span>'}</td></tr>`;
+    if (OPEN !== r.session_id) return main;
+    const list = (t, a) => a && a.length ? `<div><h4>${t}</h4>${a.map(esc).join(" · ")}</div>` : "";
+    return main + `<tr class="detail"><td colspan="5">
+      <div class="cmp"><div><h4>원장님 확정 차트 S</h4><pre>${esc(r.chart_s)}</pre></div>
+      <div><h4>문진 앱 의료진 요약 (가상 환자)</h4><pre>${esc(r.app_summary)}</pre></div></div>
+      <div class="more">${r.note ? `<div><h4>판정 이유</h4>${esc(r.note)}</div>` : ""}
+        ${list("앱 요약에서 빠진 것", r.missed)}${list("앱에 없는 환자 표현", r.not_in_app)}
+        ${list("검색으로 안 찾아진 증상", r.search_missed)}${list("앱에 없는 의사 질문", r.doctor_questions_missing)}
+        <div style="color:var(--sub); font-size:12px; margin-top:6px">검토 ${esc(r.reviewed_at)} · 문진 앱 버전 ${esc(r.app_version || "?")}</div></div>
+    </td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="empty">결과가 없습니다</td></tr>`;
+  $("rows").querySelectorAll("tr.row").forEach(tr => tr.onclick = () => {
+    const id = +tr.dataset.id; OPEN = OPEN === id ? null : id; drawTable();
+  });
+}
+
+$("run-btn").onclick = async () => {
+  $("run-btn").disabled = true;
+  try {
+    const r = await fetch("/api/intake-review/run", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({all: true})});
+    const j = await r.json();
+    $("run-msg").textContent = r.ok ? `${j.queued}건 검토 시작 (진료당 약 1분, 창을 닫아도 서버에서 계속 진행)` : (j.detail || "실패");
+    setTimeout(load, 5000);
+  } finally { $("run-btn").disabled = false; }
+};
+load();
+</script>
+</body>
+</html>

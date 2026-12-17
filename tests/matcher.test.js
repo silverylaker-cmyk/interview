@@ -168,7 +168,31 @@ var CASES = [
   ["코하고 목 사이가 걸려요", "pnd"],
   ["목에 뭐가 껴있어요", "globus"],
   ["말하는 게 울려요", "autophony"],
-  ["팡팡 터지는 소리", "ear_pop", "ear"]
+  ["팡팡 터지는 소리", "ear_pop", "ear"],
+  /* 자동 검토(aichart) 리포트에서 나온 보강 — 문장은 지어낸 것 */
+  ["누우면 어지러워요", "positional_vertigo"],
+  ["돌아누우면 빙빙 돌아요", "positional_vertigo"],
+  ["자꾸 되물어요", "speech_discrim"],
+  ["말소리가 잘 안 들려요", "speech_discrim"],
+  ["목에 가래가 껴요", "throat_phlegm"],
+  ["가래가 안 떨어져요", "throat_phlegm"],
+  ["끈적한 걸 뱉어요", "sputum"],
+  ["몸이 뜨거워요", "fever"],
+  ["귀를 자꾸 긁게 돼요", "ear_itch"],
+  ["몸이 무거워요", "fatigue"],
+  ["코 안쪽이 아파요", "nasal_pain"],
+  ["코가 아파요", "nasal_pain", "nose"],
+  ["코가 좀 불편해요", "nasal_discomfort"],
+  ["환절기만 되면 콧물이 나요", "nasal_temp"],
+  ["땀이 식으면서 재채기가 나요", "nasal_temp"],
+  ["목이 부은 느낌이에요", "throat_discomfort"],
+  ["목이 불편해요", "throat_discomfort", "throat"],
+  ["입천장이 불편해요", "palate_pain"],
+  ["먹다 보면 더 못 먹겠어요", "dysphagia"],
+  ["속이 안 좋아요", "nausea"],
+  ["갈증이 심해요", "xerostomia"],
+  ["가끔 피가 나는데 어디서인지 모르겠어요", "bleed_unclear"],
+  ["가끔 코피가 나요", "epistaxis"]
 ];
 
 /* 엉뚱하게 걸리면 안 되는 말: [환자 표현, 확실한 일치로 나오면 안 되는 증상 id] */
@@ -188,7 +212,9 @@ var NOT = [
   ["아파트에 살아요", "ear_pain"],
   ["기가 막히게 좋아요", "ear_pain"],
   ["기도가 막힌 것 같아요", "ear_fullness"],
-  ["뒤에서 떨어져서 다쳤어요", "pnd"]
+  ["뒤에서 떨어져서 다쳤어요", "pnd"],
+  ["목소리가 이상해요", "throat_discomfort"],
+  ["누우면 코가 막혀요", "positional_vertigo"]
 ];
 
 var fail = 0;

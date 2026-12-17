@@ -169,9 +169,10 @@ async function overflow(page) { return page.evaluate(function () { return docume
   /* V11 · 질문이 많이 붙은 증상들을 고르면, 한 카드 안에 같은 선택지가 두 번 나오지 않음 */
   p = await open(browser);
   await say(p, "main", "코"); await p.fill("#s-main", "");
-  for (var a of ["ear", "nose", "throat", "voice", "dizzy"]) await p.click('[data-act=area][data-id="' + a + '"]');
+  for (var a of ["ear", "nose", "throat", "voice", "dizzy", "visit"]) await p.click('[data-act=area][data-id="' + a + '"]');
   await next(p);
-  for (var id of ["ear_pain", "ear_fullness", "tinnitus", "hearing_loss", "nasal_obstruction", "rhinorrhea", "sneezing", "sore_throat", "globus", "hoarseness", "vertigo"])
+  for (var id of ["ear_pain", "ear_fullness", "tinnitus", "hearing_loss", "cerumen", "nasal_obstruction", "rhinorrhea", "sneezing", "nasal_pain", "nasal_discomfort", "nasal_temp", "spray_dependence",
+    "sore_throat", "throat_discomfort", "globus", "hoarseness", "vertigo", "lightheaded", "v_refill", "v_cerumen"])
     await p.click('[data-act=toggle][data-id="' + id + '"]');
   await next(p);
   var dups = await p.$$eval(".card", function (cards) {
@@ -182,6 +183,39 @@ async function overflow(page) { return page.evaluate(function () { return docume
     }).filter(Boolean);
   });
   check("V11 한 증상 카드 안에 같은 선택지가 두 번 나오지 않음", !dups.length, dups.join(" / "));
+  await p.context().close();
+
+  /* V12 · 비염 스프레이 재처방만 하러 온 환자: 방문 목적 카드에서 약 · 지금 상태를 묻고 의료진 요약에 남김 (자동 검토 실패 사례 1) */
+  p = await open(browser);
+  await say(p, "main", "비염 스프레이 다시 받으러 왔어요");
+  await pick(p, "main", "v_refill");
+  await next(p);
+  var card = await p.innerText(".card");
+  check("V12 재처방 방문도 '자세히'에서 약과 지금 상태를 물음", card.indexOf("어떤 약인가요") !== -1 && card.indexOf("언제부터") === -1, card.slice(0, 80));
+  await p.click('[data-act=detq][data-id=v_refill][data-q=refill][data-v="0"]');
+  await p.click('[data-act=detq][data-id=v_refill][data-q=refill][data-v="5"]');
+  await p.click('[data-act=detq][data-id=v_refill][data-q=spray][data-v="3"]');
+  await next(p); await next(p);
+  check("V12 확인 화면에 고른 내용이 보임", (await p.innerText(".rv")).indexOf("증상이 많이 좋아졌어요") !== -1);
+  await next(p);
+  t = await chart(p);
+  check("V12 의료진 요약에 재처방 약 · 호전 · 사용법이 남음", t.indexOf("Medication refill — nasal spray / rhinitis medication; symptoms much improved; nasal spray as needed") !== -1, t.split("\n").slice(0, 8).join(" | "));
+  check("V12 오류 없음", !p.errors.length, p.errors.join("; "));
+  await p.context().close();
+
+  /* V13 · 귀지 빼러 왔는데 먹먹함도 있음 + 기간 일괄 선택이 방문 목적에 붙지 않음 (자동 검토 실패 사례 3) */
+  p = await open(browser);
+  await p.click("[data-act=area][data-id=visit]"); await p.click("[data-act=area][data-id=ear]"); await next(p);
+  await p.click('[data-act=toggle][data-id=v_cerumen]'); await p.click('[data-act=toggle][data-id=tinnitus]'); await p.click('[data-act=toggle][data-id=ear_itch]');
+  await next(p);
+  await p.click('[data-act=durall][data-v=w2]');
+  await p.click('[data-act=detq][data-id=v_cerumen][data-q=cerumenSx][data-v="0"]');
+  await p.click('[data-act=detq][data-id=tinnitus][data-q=earNeg][data-v="0"]');
+  await next(p); await next(p); await next(p);
+  t = await chart(p);
+  check("V13 귀지 제거 방문에 먹먹함이 남고 기간은 붙지 않음", t.indexOf("Cerumen removal — aural fullness") !== -1 && t.indexOf("Cerumen removal — 1–2 weeks") === -1, t.split("\n").slice(0, 8).join(" | "));
+  check("V13 귀 증상 없음 확인(pertinent negative)이 요약에 남음", t.indexOf("no otalgia") !== -1);
+  check("V13 오류 없음", !p.errors.length, p.errors.join("; "));
   await p.context().close();
 
   await browser.close();

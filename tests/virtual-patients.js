@@ -171,5 +171,19 @@ module.exports = [
   { id: "P133", who: "진료 대본 (비식별)", says: "고개 흔들 때마다 어지러워요", expect: ["positional_vertigo"] },
   { id: "P134", who: "진료 대본 (비식별)", says: "머릿속이 아파요", expect: ["headache"] },
   { id: "P135", who: "진료 대본 (비식별)", says: "고개가 아파요", expect: ["post_neck_pain"] },
-  { id: "P136", who: "진료 대본 (비식별)", says: "추운 느낌이 있어요", expect: ["chills"] }
+  { id: "P136", who: "진료 대본 (비식별)", says: "추운 느낌이 있어요", expect: ["chills"] },
+  { id: "P137", who: "자동 검토 유형 (지어낸 문장)", says: "코 안이 일주일째 아파요", expect: ["nasal_pain"] },
+  { id: "P138", who: "자동 검토 유형 (지어낸 문장)", says: "코가 그냥 불편하고 이상해요", expect: ["nasal_discomfort"] },
+  { id: "P139", who: "자동 검토 유형 (지어낸 문장)", says: "목이 붓는 것 같아요", expect: ["throat_discomfort"] },
+  { id: "P140", who: "자동 검토 유형 (지어낸 문장)", says: "목이 이틀째 불편해요", expect: ["throat_discomfort"] },
+  { id: "P141", who: "자동 검토 유형 (지어낸 문장)", says: "찬바람 쐬면 콧물이 줄줄 나요", expect: ["nasal_temp"] },
+  { id: "P142", who: "자동 검토 유형 (지어낸 문장)", says: "바깥 공기만 마시면 코가 막혀요", expect: ["nasal_temp"] },
+  { id: "P143", who: "자동 검토 유형 (지어낸 문장)", says: "입천장이 거슬려요", expect: ["palate_pain"] },
+  { id: "P144", who: "자동 검토 유형 (지어낸 문장)", says: "먹다가 보면 잘 안 넘어가요", expect: ["dysphagia"] },
+  { id: "P145", who: "자동 검토 유형 (지어낸 문장)", says: "자고 일어날 때 빙 돌아요", expect: ["positional_vertigo"] },
+  { id: "P146", who: "자동 검토 유형 (지어낸 문장)", says: "목에 끈끈한 게 있어요", expect: ["throat_phlegm"] },
+  { id: "P147", who: "자동 검토 유형 (지어낸 문장)", says: "티비 소리는 들리는데 대화가 잘 안 돼요", expect: ["speech_discrim"] },
+  { id: "P148", who: "자동 검토 유형 (지어낸 문장)", says: "컨디션이 안 좋아요", expect: ["fatigue"] },
+  { id: "P149", who: "자동 검토 유형 (지어낸 문장)", says: "목소리가 탁해졌어요", expect: ["hoarseness"], not: ["throat_discomfort"] },
+  { id: "P150", who: "자동 검토 유형 (지어낸 문장)", says: "비염 스프레이 다시 받으러 왔어요", expect: ["v_refill"] }
 ];
