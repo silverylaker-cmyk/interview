@@ -202,20 +202,24 @@
 
   /* ───── 3. 자세히 ───── */
   function detailCard(e, many) {
-    var d = det(e.id), it = e.item, h = '<section class="card">';
+    var d = det(e.id), it = e.item, visit = isVisit(e.id), h = '<section class="card">';
     h += '<div class="card-h"><h2>' + (it ? esc(it.ko) : "<q>" + esc(e.free.text) + "</q>") + "</h2>";
     if (!it) h += '<span class="tag">직접 쓴 증상</span>';
+    if (visit) h += '<span class="tag">방문 목적</span>';
     h += "</div>";
-    if (many) h += chip("가장 불편한 증상이에요", mainId() === e.id && !!state.main, 'data-act="main" data-id="' + e.id + '"', "sm star");
+    if (many && !visit) h += chip("가장 불편한 증상이에요", mainId() === e.id && !!state.main, 'data-act="main" data-id="' + e.id + '"', "sm star");
     if (!it) {
       var hs = hints(e.free);
       if (hs.length) h += '<div class="row"><p class="row-t">혹시 이런 증상인가요? 맞으면 눌러 주세요.</p><div class="chips">' + hs.map(function (x) { return chip(x.ko, false, 'data-act="toggle" data-id="' + x.id + '"', "sm"); }).join("") + "</div></div>";
     }
     var a = 'data-act="det" data-id="' + e.id + '" ';
-    if (!it || it.lat) h += optRow("어느 쪽인가요?", SIDE, d.side, a + 'data-f="side"');
-    h += optRow("언제부터인가요?", DUR, d.dur, a + 'data-f="dur"');
-    h += optRow("얼마나 불편한가요?", SEV, d.sev, a + 'data-f="sev"');
-    h += optRow("어떤 식으로 나타나나요?", COURSE, d.course, a + 'data-f="course"');
+    /* 방문 목적(약 재처방 · 귀지 제거 등)은 좌우 · 기간 · 정도 · 경과 없이 추가 질문만 묻는다 */
+    if (!visit) {
+      if (!it || it.lat) h += optRow("어느 쪽인가요?", SIDE, d.side, a + 'data-f="side"');
+      h += optRow("언제부터인가요?", DUR, d.dur, a + 'data-f="dur"');
+      h += optRow("얼마나 불편한가요?", SEV, d.sev, a + 'data-f="sev"');
+      h += optRow("어떤 식으로 나타나나요?", COURSE, d.course, a + 'data-f="course"');
+    }
     if (it) it.q.forEach(function (qk) {
       var q = D.Q[qk];
       h += '<div class="row"><p class="row-t">' + esc(q.ko) + ' <span class="multi">여러 개 선택 가능</span></p><div class="chips">' + q.opts.map(function (o, i) {
@@ -225,11 +229,12 @@
     return h + "</section>";
   }
   function viewDetails() {
-    var es = entries().filter(function (e) { return !isVisit(e.id); });
+    var all = entries().filter(function (e) { return !isVisit(e.id) || e.item.q.length; });
+    var es = all.filter(function (e) { return !isVisit(e.id); });
     var h = '<h1 tabindex="-1">조금 더 알려 주세요</h1><p class="lead">아는 것만 눌러 주세요. 모르는 것은 그냥 넘어가도 됩니다.</p>';
-    if (!es.length) return h + '<p class="empty">추가로 여쭤볼 것이 없습니다. 다음으로 넘어가 주세요.</p>';
+    if (!all.length) return h + '<p class="empty">추가로 여쭤볼 것이 없습니다. 다음으로 넘어가 주세요.</p>';
     if (es.length > 1) h += '<section class="card soft">' + optRow("모든 증상이 비슷한 때 시작됐다면 여기서 한 번에 골라 주세요", DUR, state.durAll, 'data-act="durall"') + "</section>";
-    return h + es.map(function (e) { return detailCard(e, es.length > 1); }).join("");
+    return h + all.map(function (e) { return detailCard(e, es.length > 1); }).join("");
   }
 
   /* ───── 4. 건강 정보 ───── */
@@ -352,7 +357,7 @@
     var frees = es.filter(function (e) { return e.free; });
     sym.sort(function (a, b) { return (b.id === m) - (a.id === m); });
     var cc = "", onlyVisit = !sym.length && !frees.length;
-    var visitText = function (e) { var v = e.item.en.replace(/^Visit: /, ""); return v.charAt(0).toUpperCase() + v.slice(1); };
+    var visitText = function (e) { var v = e.item.en.replace(/^Visit: /, ""), dt = enDetail(e); return v.charAt(0).toUpperCase() + v.slice(1) + (dt.length ? " — " + dt.join("; ") : ""); };
     var me = es.filter(function (e) { return e.id === m; })[0];
     if (onlyVisit) cc = visits.map(visitText).join("; ") + (visits.length ? " (visit purpose, no symptoms reported)" : "");
     else if (me) {
@@ -514,7 +519,7 @@
     detq: function (d) { var x = det(d.id), k = d.q + ":" + d.v; x.q[k] = !x.q[k]; },
     durall: function (d) {
       var prev = state.durAll; state.durAll = prev === d.v ? null : d.v;
-      state.order.forEach(function (id) { var x = det(id); if (!x.dur || x.dur === prev) x.dur = state.durAll; });
+      state.order.forEach(function (id) { if (isVisit(id)) return; var x = det(id); if (!x.dur || x.dur === prev) x.dur = state.durAll; });
     },
     hx: function (d) { state.hx[d.g][d.v] = !state.hx[d.g][d.v]; if (state.hx[d.g][d.v]) state.none[d.g] = false; },
     hxnone: function (d) { state.none[d.g] = !state.none[d.g]; if (state.none[d.g]) { state.hx[d.g] = {}; state.etc[d.g] = ""; } },
