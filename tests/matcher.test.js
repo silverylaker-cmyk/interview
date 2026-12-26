@@ -192,7 +192,14 @@ var CASES = [
   ["속이 안 좋아요", "nausea"],
   ["갈증이 심해요", "xerostomia"],
   ["가끔 피가 나는데 어디서인지 모르겠어요", "bleed_unclear"],
-  ["가끔 코피가 나요", "epistaxis"]
+  ["가끔 코피가 나요", "epistaxis"],
+  /* 증상별 질문 집계(801건)의 "앱에 없는 호소 유형" */
+  ["코가 부었어요", "nasal_ext_pain"],
+  ["코가 매워요", "nasal_dry"],
+  ["귀 안쪽이 부었어요", "ear_canal_swell"],
+  ["혀가 갈라져요", "tongue_fissure"],
+  ["코와 목 사이가 불편해요", "pnd"],
+  ["침샘 부위가 아파요", "parotid_swell"]
 ];
 
 /* 엉뚱하게 걸리면 안 되는 말: [환자 표현, 확실한 일치로 나오면 안 되는 증상 id] */
@@ -214,7 +221,9 @@ var NOT = [
   ["기도가 막힌 것 같아요", "ear_fullness"],
   ["뒤에서 떨어져서 다쳤어요", "pnd"],
   ["목소리가 이상해요", "throat_discomfort"],
-  ["누우면 코가 막혀요", "positional_vertigo"]
+  ["누우면 코가 막혀요", "positional_vertigo"],
+  ["코가 막히고 목이 부었어요", "nasal_ext_pain"],
+  ["코가 막혀서 목소리가 갈라져요", "tongue_fissure"]
 ];
 
 var fail = 0;
@@ -243,6 +252,18 @@ data.S.forEach(function (row) {
   });
   ((row[6] || {}).q || []).forEach(function (q) {
     if (!data.Q[q]) { fail++; console.log("✗ 없는 추가질문: " + row[0] + " → " + q); }
+  });
+});
+
+data.COMMON.forEach(function (c) {
+  [c[0]].concat(c[1]).forEach(function (id) { if (!lex.byId[id]) { fail++; console.log("✗ 같이 있는 증상 목록에 없는 id: " + id); } });
+});
+Object.keys(data.CARDS).forEach(function (g) {
+  var rows = {};
+  data.CARDS[g].rows.forEach(function (r) { rows[r.k] = r.opts.map(function (o) { return o[0]; }); });
+  data.CARDS[g].rows.forEach(function (r) {
+    Object.keys(r.when || {}).forEach(function (k) { r.when[k].forEach(function (v) { if (!rows[k] || rows[k].indexOf(v) === -1) { fail++; console.log("✗ 카드 조건 오타: " + g + "." + r.k); } }); });
+    (r.unless || []).forEach(function (id) { if (!lex.byId[id]) { fail++; console.log("✗ 카드 조건 id 오타: " + id); } });
   });
 });
 

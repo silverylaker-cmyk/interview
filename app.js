@@ -17,6 +17,7 @@
   var ALCOHOL = [["no", "안 마셔요", "None"], ["some", "가끔", "Occasional"], ["often", "자주 (주 3회 이상)", "Frequent (≥3×/week)"]];
   var PREG = [["no", "해당 없음", "Not pregnant"], ["yes", "임신 중", "Pregnant"], ["maybe", "가능성 있음", "Possibly pregnant"], ["lact", "수유 중", "Breastfeeding"]];
   var SEX = [["M", "남", "M"], ["F", "여", "F"]];
+  var REVISIT = [["new", "처음 왔어요", "First visit for this problem"], ["again", "같은 증상으로 다시 왔어요", "Follow-up visit for the same problem"]];
   var INFORMANT = [["self", "본인", "self"], ["guardian", "보호자", "guardian/caregiver"]];
 
   var state;
@@ -27,6 +28,7 @@
       info: { name: "", age: "", sex: "", informant: "self" },
       hx: { pmh: {}, meds: {}, allergy: {}, surg: {}, recent: {} }, none: {}, etc: {},
       life: { smoke: "", alcohol: "", voice: false, noise: false, preg: "" },
+      revisit: "", cards: { rhinitis: {}, followup: {} }, assoc: null, assocNone: null,
       extra: ""
     };
   }
@@ -82,6 +84,7 @@
       state.order = state.order.filter(function (x) { return x !== id; });
     } else {
       state.sel[id] = true; state.order.push(id);
+      if (!isVisit(id)) state.assocNone = null;
       if (state.durAll) det(id).dur = state.durAll;
     }
   }
@@ -150,9 +153,52 @@
     }).join("") + "</ul></div>";
   }
 
+  /* ───── 환자당 한 번만 묻는 카드 (코 · 알레르기 이력, 지난 진료 이후) ───── */
+  function cardRows(g) {
+    var a = state.cards[g];
+    return D.CARDS[g].rows.filter(function (r) {
+      if (r.unless && r.unless.some(function (id) { return state.sel[id]; })) return false;
+      return !r.when || Object.keys(r.when).every(function (k) { return r.when[k].some(function (v) { return a[k] && a[k][v]; }); });
+    });
+  }
+  function cardHtml(g) {
+    var def = D.CARDS[g];
+    return '<section class="card" id="card-' + g + '"><h2>' + esc(def.ko) + "</h2>" + cardRows(g).map(function (r) {
+      var a = state.cards[g][r.k] || {};
+      return '<div class="row"><p class="row-t">' + esc(r.ko) + (r.single ? "" : ' <span class="multi">여러 개 선택 가능</span>') + '</p><div class="chips">' + r.opts.map(function (o) {
+        return chip(o[1], a[o[0]], 'data-act="card" data-g="' + g + '" data-q="' + r.k + '" data-v="' + o[0] + '"', "sm");
+      }).join("") + "</div></div>";
+    }).join("") + "</section>";
+  }
+  /* 화면에 보이는 줄의 답만 모은다. n: 1 한글, 2 영어 */
+  function cardText(g, n) {
+    return cardRows(g).map(function (r) {
+      var a = state.cards[g][r.k] || {};
+      var p = r.opts.filter(function (o) { return a[o[0]]; }).map(function (o) { return o[n]; });
+      return p.length ? (n === 2 ? (r.en ? r.en + ": " : "") : r.ko.replace(/\?$/, "") + ": ") + p.join(", ") : "";
+    }).filter(Boolean).join(n === 2 ? "; " : " / ");
+  }
+  /* 다시 온 환자: 직접 골랐거나, 재처방 · 경과 확인으로 온 경우 */
+  function isRevisit() { return state.revisit === "again" || !!state.sel.v_refill || !!state.sel.v_followup; }
+  function hasSymptom() { return state.order.some(function (id) { return !isVisit(id); }); }
+
+  /* "같이 있는 증상": 자세히 화면에 들어올 때 아직 안 고른 흔한 증상을 정해 두고, 누르는 동안 목록이 바뀌지 않게 한다 */
+  function assocHtml() {
+    if (!hasSymptom()) return "";
+    if (!state.assoc) state.assoc = D.COMMON.filter(function (c) {
+      return !state.sel[c[0]] && !c[1].some(function (id) { return state.sel[id]; });
+    }).map(function (c) { return c[0]; });
+    if (!state.assoc.length) return "";
+    return '<section class="card soft" id="card-assoc"><h2>혹시 이런 증상도 같이 있나요?</h2><div class="chips">' + state.assoc.map(function (id) {
+      return chip(lex.byId[id].ko, state.sel[id], 'data-act="toggle" data-id="' + id + '"', "sm");
+    }).join("") + chip(state.assoc.some(function (id) { return state.sel[id]; }) ? "나머지는 없어요" : "이 중에는 없어요", !!state.assocNone, 'data-act="assocnone"', "sm star") + "</div></section>";
+  }
+  function assocDenied() { return (state.assocNone || []).filter(function (id) { return !state.sel[id]; }); }
+
   /* ───── 1. 불편한 곳 ───── */
   function viewAreas() {
     var h = '<h1 tabindex="-1">어디가 불편해서 오셨나요?</h1><p class="lead">해당하는 곳을 모두 눌러 주세요. 다음 화면에서 증상을 고릅니다.</p>';
+    h += '<section class="card">' + optRow("이 증상으로 우리 병원에 오신 적이 있나요?", REVISIT, state.revisit, 'data-act="set" data-f="revisit"') + "</section>";
     h += '<div class="tiles">' + D.AREAS.map(function (a) {
       return '<button type="button" class="tile" aria-pressed="' + (state.areas[a.id] ? "true" : "false") + '" data-act="area" data-id="' + a.id + '"><span class="tile-n">' + esc(a.ko) + '</span><span class="tile-eg">' + esc(a.eg) + "</span></button>";
     }).join("") + "</div>";
@@ -232,7 +278,9 @@
     var all = entries().filter(function (e) { return !isVisit(e.id) || e.item.q.length; });
     var es = all.filter(function (e) { return !isVisit(e.id); });
     var h = '<h1 tabindex="-1">조금 더 알려 주세요</h1><p class="lead">아는 것만 눌러 주세요. 모르는 것은 그냥 넘어가도 됩니다.</p>';
-    if (!all.length) return h + '<p class="empty">추가로 여쭤볼 것이 없습니다. 다음으로 넘어가 주세요.</p>';
+    var fu = isRevisit() ? cardHtml("followup") : "";
+    if (!all.length && !fu) return h + '<p class="empty">추가로 여쭤볼 것이 없습니다. 다음으로 넘어가 주세요.</p>';
+    h += assocHtml() + fu;
     if (es.length > 1) h += '<section class="card soft">' + optRow("모든 증상이 비슷한 때 시작됐다면 여기서 한 번에 골라 주세요", DUR, state.durAll, 'data-act="durall"') + "</section>";
     return h + all.map(function (e) { return detailCard(e, es.length > 1); }).join("");
   }
@@ -253,7 +301,7 @@
       '<div><label for="i-age">나이 (만)</label><input id="i-age" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 58 · 아기는 8개월" data-bind="info.age" value="' + esc(i.age) + '"></div></div>' +
       optRow("성별", SEX, i.sex, 'data-act="set" data-f="info.sex"') +
       optRow("지금 작성하는 분", INFORMANT, i.informant, 'data-act="set" data-f="info.informant"') + "</section>";
-    h += hxGroup("pmh") + hxGroup("meds") + hxGroup("allergy") + hxGroup("surg");
+    h += hxGroup("pmh") + cardHtml("rhinitis") + hxGroup("meds") + hxGroup("allergy") + hxGroup("surg");
     h += '<section class="card"><h2>' + esc(D.HX.recent.ko) + '</h2><div class="chips">' + D.HX.recent.opts.map(function (o) {
       return chip(o[1], state.hx.recent[o[0]], 'data-act="hx" data-g="recent" data-v="' + o[0] + '"', "sm");
     }).join("") + "</div></section>";
@@ -290,9 +338,9 @@
     h += '<section class="card"><div class="card-h"><h2>증상</h2><button type="button" class="link" data-act="go" data-v="symptoms">고치기</button></div><ul class="rv">' + entries().map(function (e) {
       var dt = koDetail(e);
       return "<li><b>" + (e.item ? esc(e.item.ko) : "<q>" + esc(e.free.text) + "</q>") + "</b>" + (e.id === m && count() > 1 ? ' <span class="tag">가장 불편</span>' : "") + (dt ? "<br><span>" + esc(dt) + "</span>" : "") + "</li>";
-    }).join("") + '</ul><button type="button" class="link" data-act="go" data-v="details">자세한 내용 고치기</button></section>';
+    }).join("") + "</ul>" + (isRevisit() && cardText("followup", 1) ? "<p><b>지난 진료 이후</b><br>" + esc(cardText("followup", 1)) + "</p>" : "") + '<button type="button" class="link" data-act="go" data-v="details">자세한 내용 고치기</button></section>';
     var rows = [["이름", state.info.name], ["나이", age().ko], ["성별", (find(SEX, state.info.sex) || [])[1]],
-      [D.HX.pmh.ko, koHx("pmh")], [D.HX.meds.ko, koHx("meds")], [D.HX.allergy.ko, koHx("allergy")], [D.HX.surg.ko, koHx("surg")], [D.HX.recent.ko, koHx("recent")],
+      ["앓고 있거나 앓았던 병", koHx("pmh")], [D.CARDS.rhinitis.ko, cardText("rhinitis", 1)], [D.HX.meds.ko, koHx("meds")], [D.HX.allergy.ko, koHx("allergy")], [D.HX.surg.ko, koHx("surg")], [D.HX.recent.ko, koHx("recent")],
       ["담배", (find(SMOKE, state.life.smoke) || [])[1]], ["술", (find(ALCOHOL, state.life.alcohol) || [])[1]], ["임신 · 수유", (find(PREG, preg()) || [])[1]], ["더 하고 싶은 말", state.extra]]
       .filter(function (r) { return !((r[0] === "담배" || r[0] === "술") && isChild()) && !(r[0] === "임신 · 수유" && !askPreg()); });
     h += '<section class="card"><div class="card-h"><h2>건강 정보</h2><button type="button" class="link" data-act="go" data-v="history">고치기</button></div><dl class="kv">' + rows.map(function (r) {
@@ -364,6 +412,7 @@
       var d = det(m), side = find(SIDE, d.side), dur = find(DUR, d.dur);
       cc = (me.item ? me.item.en : '"' + me.free.text + '" (pt\'s words)') + (side ? ", " + side[2] : "") + (dur ? (dur[0] === "d0" ? ", " : ", for ") + dur[2] : "");
     }
+    var follow = isRevisit() ? "Follow-up: " + (cardText("followup", 2) || "same problem") : state.revisit === "new" ? find(REVISIT, "new")[2] : "";
     var social = [];
     var o;
     if (!isChild() && (o = find(SMOKE, l.smoke))) social.push(o[2]);
@@ -376,11 +425,12 @@
       informant: i.informant === "guardian" ? "guardian/caregiver" : "",
       alerts: alerts(), cc: cc, main: m,
       sym: sym.map(function (e) { return { id: e.id, en: e.item.en, ko: e.item.ko, area: lex.areaById[e.item.areas[0]].en, det: enDetail(e) }; }),
-      visits: onlyVisit ? [] : visits.map(visitText),
+      visits: (follow ? [follow] : []).concat(onlyVisit ? [] : visits.map(visitText)),
+      denied: assocDenied().map(function (id) { return lex.byId[id].en; }),
       frees: frees.map(function (e) {
         return { id: e.id, text: e.free.text, area: e.free.area ? lex.areaById[e.free.area].en : "", det: enDetail(e), hints: hints(e.free).map(function (x) { return x.en; }) };
       }),
-      hx: [["PMH", enHx("pmh")], ["Medications", enHx("meds")], ["Allergies", enHx("allergy")], ["ENT surgical Hx", enHx("surg")], ["Recent events", enHx("recent")], ["Social", social.join("; ")],
+      hx: [["PMH", enHx("pmh")], [D.CARDS.rhinitis.en, cardText("rhinitis", 2)], ["Medications", enHx("meds")], ["Allergies", enHx("allergy")], ["ENT surgical Hx", enHx("surg")], ["Recent events", enHx("recent")], ["Social", social.join("; ")],
         ["Pregnancy", preg() ? find(PREG, preg())[2] : ""]].filter(function (r) { return r[0] !== "Pregnancy" || r[1]; }),
       extra: state.extra
     };
@@ -406,6 +456,7 @@
       });
       L.push("");
     }
+    if (s.denied.length) L.push("Denies: " + s.denied.join(", "), "");
     s.hx.forEach(function (r) { L.push(r[0] + ": " + (r[1] || "not answered")); });
     if (s.extra) L.push("", "Note to doctor (verbatim): \"" + s.extra + "\"");
     return L.join("\n");
@@ -432,6 +483,7 @@
           (f.hints.length ? '<p class="ko">Keyword match (unconfirmed): ' + f.hints.map(esc).join(", ") + "</p>" : "") + "</li>";
       }).join("") + "</ul></section>";
     }
+    if (s.denied.length) h += '<section class="sec"><h2>Denies</h2><p class="meta">' + s.denied.map(esc).join(" <i>·</i> ") + "</p></section>";
     h += '<section class="sec"><h2>History</h2><dl class="kv">' + s.hx.map(function (r) {
       return "<dt>" + esc(r[0]) + "</dt><dd>" + (r[1] ? esc(r[1]) : '<span class="na">not answered</span>') + "</dd>";
     }).join("") + "</dl></section>";
@@ -480,7 +532,7 @@
   }
   /* 단계마다 주소 끝(#details 등)을 바꿔, 태블릿에서 뒤로 가기를 해도 앱을 떠나지 않고 이전 단계로 가게 한다 */
   function go(step) {
-    state.step = step;
+    state.step = step; state.assoc = null;
     try { if (location.hash !== "#" + step) location.hash = step; } catch (e) { /* 무시 */ }
     render(true);
   }
@@ -493,7 +545,7 @@
     var h = location.hash.slice(1);
     if (!VIEWS[h] || h === state.step) return;
     if (!allowed(h)) { h = "areas"; try { location.replace("#areas"); } catch (e) { /* 무시 */ } }
-    state.step = h;
+    state.step = h; state.assoc = null;
     render(true);
   });
   window.addEventListener("beforeunload", function (e) {
@@ -523,6 +575,17 @@
     },
     hx: function (d) { state.hx[d.g][d.v] = !state.hx[d.g][d.v]; if (state.hx[d.g][d.v]) state.none[d.g] = false; },
     hxnone: function (d) { state.none[d.g] = !state.none[d.g]; if (state.none[d.g]) { state.hx[d.g] = {}; state.etc[d.g] = ""; } },
+    card: function (d) {
+      var row = D.CARDS[d.g].rows.filter(function (r) { return r.k === d.q; })[0], a = state.cards[d.g], cur = a[d.q] || {}, on = !cur[d.v];
+      var opt = find(row.opts, d.v);
+      if (on && (row.single || opt[3])) cur = {};
+      else if (on) row.opts.forEach(function (o) { if (o[3]) cur[o[0]] = false; });
+      cur[d.v] = on; a[d.q] = cur;
+    },
+    assocnone: function () {
+      if (state.assocNone) { state.assocNone = null; return; }
+      state.assocNone = state.assoc.filter(function (id) { return !state.sel[id]; });
+    },
     set: function (d) { setPath(d.f, getPath(d.f) === d.v ? "" : d.v); },
     flip: function (d) { setPath(d.f, !getPath(d.f)); },
     go: function (d) { go(d.v); return true; },
@@ -596,12 +659,14 @@
     state.hx.pmh = { htn: true, dm: true }; state.hx.meds = { antihtn: true, dmmed: true, antiplatelet: true };
     state.none = { allergy: true, surg: true }; state.hx.recent = { stress: true };
     state.life = { smoke: "ex", alcohol: "some", voice: false, noise: true, preg: "" };
+    state.revisit = "new"; state.cards.rhinitis = { dx: { yes: true }, test: { blood: true }, result: { hdm: true }, spray: { past: true, good: true } };
     state.extra = "예전에도 한 번 비슷했는데 그때는 며칠 만에 좋아졌어요.";
   }
 
   /* 열려 있는 화면이 새 버전으로 바뀔 때 입력 내용을 이어 받는다 (아티팩트 뷰어 전용, 없으면 무시) */
   function start(d) {
-    state = d && d.step && d.hx ? d : fresh();
+    state = fresh();
+    if (d && d.step && d.hx) Object.keys(d).forEach(function (k) { state[k] = d[k]; });
     try { if (location.hash !== "#" + state.step) location.replace("#" + state.step); } catch (e) { /* 무시 */ }
     render(false);
   }

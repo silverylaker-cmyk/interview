@@ -10,6 +10,7 @@ function check(name, ok, detail) { results.push({ name: name, ok: !!ok, detail: 
 async function open(browser, vp) {
   var ctx = await browser.newContext({ viewport: vp || { width: 390, height: 844 } });
   var page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
   page.errors = [];
   page.on("pageerror", function (e) { page.errors.push(e.message); });
   page.on("dialog", function (d) { page.errors.push("dialog: " + d.message()); d.dismiss(); });
@@ -169,10 +170,10 @@ async function overflow(page) { return page.evaluate(function () { return docume
   /* V11 · 질문이 많이 붙은 증상들을 고르면, 한 카드 안에 같은 선택지가 두 번 나오지 않음 */
   p = await open(browser);
   await say(p, "main", "코"); await p.fill("#s-main", "");
-  for (var a of ["ear", "nose", "throat", "voice", "dizzy", "visit"]) await p.click('[data-act=area][data-id="' + a + '"]');
+  for (var a of ["ear", "nose", "throat", "voice", "dizzy", "general", "visit"]) await p.click('[data-act=area][data-id="' + a + '"]');
   await next(p);
   for (var id of ["ear_pain", "ear_fullness", "tinnitus", "hearing_loss", "cerumen", "nasal_obstruction", "rhinorrhea", "sneezing", "nasal_pain", "nasal_discomfort", "nasal_temp", "spray_dependence",
-    "sore_throat", "throat_discomfort", "globus", "hoarseness", "vertigo", "lightheaded", "v_refill", "v_cerumen"])
+    "sore_throat", "throat_discomfort", "globus", "hoarseness", "vertigo", "lightheaded", "rocking", "fever", "v_refill", "v_cerumen"])
     await p.click('[data-act=toggle][data-id="' + id + '"]');
   await next(p);
   var dups = await p.$$eval(".card", function (cards) {
@@ -190,16 +191,16 @@ async function overflow(page) { return page.evaluate(function () { return docume
   await say(p, "main", "비염 스프레이 다시 받으러 왔어요");
   await pick(p, "main", "v_refill");
   await next(p);
-  var card = await p.innerText(".card");
+  var card = await p.innerText(".card:has([data-q=refill])");
   check("V12 재처방 방문도 '자세히'에서 약과 지금 상태를 물음", card.indexOf("어떤 약인가요") !== -1 && card.indexOf("언제부터") === -1, card.slice(0, 80));
   await p.click('[data-act=detq][data-id=v_refill][data-q=refill][data-v="0"]');
-  await p.click('[data-act=detq][data-id=v_refill][data-q=refill][data-v="5"]');
+  await p.click("[data-act=card][data-q=change][data-v=much]");
   await p.click('[data-act=detq][data-id=v_refill][data-q=spray][data-v="3"]');
   await next(p); await next(p);
-  check("V12 확인 화면에 고른 내용이 보임", (await p.innerText(".rv")).indexOf("증상이 많이 좋아졌어요") !== -1);
+  check("V12 확인 화면에 고른 내용이 보임", (await p.innerText("main")).indexOf("많이 좋아졌어요") !== -1);
   await next(p);
   t = await chart(p);
-  check("V12 의료진 요약에 재처방 약 · 호전 · 사용법이 남음", t.indexOf("Medication refill — nasal spray / rhinitis medication; symptoms much improved; nasal spray as needed") !== -1, t.split("\n").slice(0, 8).join(" | "));
+  check("V12 의료진 요약에 재처방 약 · 호전 · 사용법이 남음", t.indexOf("Medication refill — nasal spray / rhinitis medication; nasal spray as needed") !== -1 && t.indexOf("Follow-up: much improved") !== -1, t.split("\n").slice(0, 8).join(" | "));
   check("V12 오류 없음", !p.errors.length, p.errors.join("; "));
   await p.context().close();
 
@@ -216,6 +217,64 @@ async function overflow(page) { return page.evaluate(function () { return docume
   check("V13 귀지 제거 방문에 먹먹함이 남고 기간은 붙지 않음", t.indexOf("Cerumen removal — aural fullness") !== -1 && t.indexOf("Cerumen removal — 1–2 weeks") === -1, t.split("\n").slice(0, 8).join(" | "));
   check("V13 귀 증상 없음 확인(pertinent negative)이 요약에 남음", t.indexOf("no otalgia") !== -1);
   check("V13 오류 없음", !p.errors.length, p.errors.join("; "));
+  await p.context().close();
+
+  /* V14 · 목 때문에 온 환자가 '같이 있는 증상'에서 기침을 더하고, 나머지는 없다고 함 */
+  p = await open(browser);
+  await say(p, "main", "목이 아파요"); await pick(p, "main", "sore_throat"); await next(p);
+  check("V14 이미 고른 증상은 '같이 있는 증상'에 다시 묻지 않음", !(await p.$("#card-assoc [data-id=sore_throat]")) && !!(await p.$("#card-assoc [data-id=cough]")));
+  await p.click("#card-assoc [data-id=cough]");
+  check("V14 고른 뒤에도 목록이 그대로이고 자세히 카드가 생김", (await p.getAttribute("#card-assoc [data-id=cough]", "aria-pressed")) === "true" && !!(await p.$("[data-act=det][data-id=cough]")));
+  await p.click("[data-act=assocnone]");
+  await next(p); await next(p); await next(p);
+  t = await chart(p);
+  var denies = (t.split(/denies/i)[1] || "").split(/history/i)[0];
+  check("V14 요약에 기침이 증상으로, 콧물은 없음으로 남음", denies.indexOf("Rhinorrhea") !== -1 && denies.indexOf("Cough") === -1 && t.indexOf("Cough") !== -1, denies);
+  await p.click("[data-act=go][data-v=review]"); await p.click("[data-act=go][data-v=symptoms]");
+  await p.click("[data-act=go][data-v=areas]"); await say(p, "main", "콧물이 나요"); await pick(p, "main", "rhinorrhea");
+  await next(p); await next(p); await next(p); await next(p);
+  t = await chart(p);
+  check("V14 나중에 증상을 더 고르면 '없음' 기록이 지워짐", !/denies/i.test(t));
+  check("V14 오류 없음", !p.errors.length, p.errors.join("; "));
+  await p.context().close();
+
+  /* V15 · 코 · 알레르기 이력: 조건부 질문과 '없음' 답 */
+  p = await open(browser);
+  var rc = function (q, v) { return p.click('#card-rhinitis [data-q=' + q + '][data-v="' + v + '"]'); };
+  await say(p, "main", "기침"); await pick(p, "main", "cough"); await next(p); await next(p);
+  check("V15 기침 환자에게도 비염 이력을 묻고, 검사 결과는 아직 안 물음", (await p.isVisible("#card-rhinitis")) && !(await p.$("#card-rhinitis [data-q=result]")));
+  await rc("dx", "yes"); await rc("test", "blood"); await rc("test", "skin"); await rc("result", "hdm"); await rc("result", "pollen"); await rc("spray", "now"); await rc("freq", "2");
+  await next(p);
+  check("V15 확인 화면(한글)에 이력이 보임", (await p.innerText(".kv")).indexOf("집먼지진드기") !== -1);
+  await next(p);
+  t = await chart(p);
+  check("V15 요약에 이력이 영어로 남음", t.indexOf("rhinitis: previously diagnosed; allergy test: blood, skin test; allergy test result: house dust mite (+), pollen (+); nasal spray: current use; spray frequency: twice daily") !== -1, t.slice(-500));
+  await p.click("[data-act=go][data-v=review]"); await p.click("[data-act=go][data-v=history]");
+  await rc("test", "none");
+  check("V15 '검사 받은 적 없어요'를 누르면 다른 답이 풀림", (await p.getAttribute("#card-rhinitis [data-q=test][data-v=blood]", "aria-pressed")) === "false" && !(await p.$("#card-rhinitis [data-q=result]")));
+  await next(p); await next(p);
+  t = await chart(p);
+  check("V15 숨은 질문의 예전 답은 요약에 나오지 않음", t.indexOf("allergy test: never") !== -1 && t.indexOf("dust mite") === -1);
+  check("V15 오류 없음", !p.errors.length, p.errors.join("; "));
+  await p.context().close();
+
+  /* V16 · 같은 증상으로 다시 온 환자 */
+  p = await open(browser);
+  await p.click("[data-act=set][data-f=revisit][data-v=again]");
+  await say(p, "main", "코가 막혀요"); await pick(p, "main", "nasal_obstruction"); await next(p);
+  for (var fv of [["change", "some"], ["use", "stop"], ["why", "better"], ["effect", "yes"], ["left", "no"]]) await p.click("#card-followup [data-q=" + fv[0] + "][data-v=" + fv[1] + "]");
+  check("V16 자세히 화면이 옆으로 밀리지 않음", (await overflow(p)) <= 0);
+  await next(p); await next(p); await next(p);
+  t = await chart(p);
+  check("V16 요약에 지난 진료 이후 경과가 남음", t.indexOf("Follow-up: slightly improved; prescribed medication: stopped early; reason for stopping: felt better; medication effect: effective; supply: running out/ran out") !== -1, t.slice(0, 300));
+  check("V16 오류 없음", !p.errors.length, p.errors.join("; "));
+  await p.context().close();
+
+  /* V17 · 처음 온 환자 · 서류만 필요한 환자에게는 필요 없는 카드를 띄우지 않음 */
+  p = await open(browser);
+  await p.click("[data-act=set][data-f=revisit][data-v=new]");
+  await say(p, "main", "진단서가 필요해요"); await pick(p, "main", "v_document"); await next(p);
+  check("V17 서류만 필요하면 동반 증상 · 재진 카드를 띄우지 않음", !(await p.$("#card-assoc")) && !(await p.$("#card-followup")));
   await p.context().close();
 
   await browser.close();
